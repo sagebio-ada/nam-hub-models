@@ -1,0 +1,15 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M12 provenance,CurationProfile,profile_id,Unique identifier of the profile. Global.,Identifies the profile. Runs link to it.,NAMHub key convention (D11),none,No,Yes
+M12 provenance,CurationProfile,profile_name,Name of the profile.,Gives the display name.,NAMHub-minted,none,No,Yes
+M12 provenance,CurationProfile,profile_kind,"Common, program, NAM, assay, processing level, or source format.",Classifies the profile.,NAMHub-minted,none,Yes (new enum),Yes
+M12 provenance,CurationProfile,profile_version,Version of the profile.,Gives the version. A new version is a new row.,NAMHub-minted,none,No,Yes
+M12 provenance,CurationProfile,previous_version_profile_id,Earlier version of this profile.,Links versions.,prov:wasRevisionOf,none,No,No
+M12 provenance,CurationProfile,applies_to_assay,Assays where the profile applies. Empty means all.,Scopes the profile.,OBI (AssayEnum),none,Yes (AssayEnum),No
+M12 provenance,CurationProfile,applies_to_nam_kind,NAM kinds where the profile applies. Empty means all.,Scopes the profile.,FUSION NAMKindEnum (D41),none,Yes (NAMKindEnum),No
+M12 provenance,CurationProfile,applies_to_level,Processing levels where the profile applies. Empty means all.,Scopes the profile.,NAMHub processing levels,none,Yes (ProcessLevelEnum),No
+M12 provenance,CurationProfile,applies_to_source_type,Source document types where the profile applies. Empty means all.,Scopes the profile.,NAMHub-minted,none,Yes (new source document type enum),No
+M12 provenance,CurationProfile,instructions_link,Link to the extraction protocol.,"Gives the rules: which sources to read, what may be inferred, how to record gaps.",NAMHub-minted,none,No,Yes
+M12 provenance,CurationProfile,extends_profile_id,Profiles that this profile builds on.,Composes profiles.,NAMHub-minted,none,No,No
+M12 provenance,CurationProfile,precedence,Higher value wins when two profiles set the same rule.,Resolves rule conflicts.,NAMHub-minted,none,No,No
+M12 provenance,CurationProfile,conflict_policy,"Refuse and report, or keep both and flag.",Sets what to do when sources disagree.,NAMHub-minted,none,Yes (new enum),Yes
+M12 provenance,CurationProfile,missing_policy,"Absent value means unknown, or the record is refused.",Sets what to do when a value is absent.,NAMHub-minted,none,Yes (new enum),Yes

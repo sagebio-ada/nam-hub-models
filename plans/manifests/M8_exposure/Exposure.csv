@@ -1,0 +1,19 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M8 exposure,Exposure,study_id,Study identifier linking to the Studies table (syn75404711).,Links the exposure to its study.,ISA Study; C2M2 project,none,No,Yes
+M8 exposure,Exposure,exposure_id,Unique identifier of the exposure within the study.,Identifies the exposure. Readout files of later assay families link to it.,NAMHub key convention (M0),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M8 exposure,Exposure,biospecimen_id,In vitro: the model that received the article.,Links an in vitro exposure to its model.,C2M2 biosample_substance,close: ndhcc:Process.inputs,No,Conditional: exactly one of biospecimen_id or individual_id; checked outside Curator
+M8 exposure,Exposure,individual_id,In vivo: the animal that received the dose.,Links an in vivo exposure to its animal.,C2M2 subject_substance (D10),close: ndhcc:Process.inputs,No,Conditional: exactly one of biospecimen_id or individual_id; checked outside Curator
+M8 exposure,Exposure,exposure_type,"Type of exposure: chemical, biological agent, genetic perturbation, physical stimulation.",Classifies the exposure.,ISA treatment,close: ndhcc:Intervention.intervention_type,Yes (new enum),Yes
+M8 exposure,Exposure,test_article_id,Test article that was applied. Empty for a physical stimulation.,Links the exposure to its article.,NAMHub key,close: ndhcc:Exposure.agent,No,No
+M8 exposure,Exposure,route_of_administration,"In vivo route, for example oral or intravenous.",Records the route of an in vivo dose.,NCIT route terms,exact: ndhcc:Exposure.route,"Yes (new enum, with D29 missing values)",No
+M8 exposure,Exposure,dose,Dose or concentration.,Records the dose.,FDA NAM guidance C.1,exact: ndhcc:Exposure.dose,No,No
+M8 exposure,Exposure,dose_unit,Unit of Dose: concentration units and mass-per-body-mass units.,Gives the unit of the dose.,UO,close: ndhcc:QuantityValue.unit,"Yes (DoseUnitEnum, new)",No
+M8 exposure,Exposure,dosing_frequency,How often the dose was given.,Records the dosing schedule.,FDA NAM guidance C.1,close: ndhcc:Intervention.schedule,No,No
+M8 exposure,Exposure,exposure_duration,Duration of the exposure.,Records the duration.,FDA NAM guidance C.1,exact: ndhcc:Exposure.duration,No,No
+M8 exposure,Exposure,exposure_duration_unit,Unit of Exposure Duration.,Gives the unit of the duration.,UO,close: ndhcc:QuantityValue.unit,Yes (TimeUnitEnum),No
+M8 exposure,Exposure,timepoint_offset,"Start of the exposure, as time from the reference event.","Gives the start, so that mixtures and sequences are different.",HTAN days from index (shared with Biospecimen),none,No,No
+M8 exposure,Exposure,timepoint_offset_unit,Unit of Timepoint Offset.,Gives the unit of the offset.,UO,none,Yes (TimeUnitEnum),No
+M8 exposure,Exposure,timepoint_reference_event,Event that Timepoint Offset counts from.,Gives the event that the offset counts from.,"MC2 studyIndexDate values, extended",none,Yes (TimepointReferenceEventEnum),No
+M8 exposure,Exposure,control_role,"Control kind: negative control, positive control, vehicle control, untreated control, reference material, spike-in, blank, calibration standard. Blank for a test exposure.",Tells control rows from test rows.,"FDA NAM guidance C.7; FUSION ControlKindEnum, values verbatim (D37)",close: ndhcc:ControlSpecification.control_kind,"Yes (ControlKindEnum, new; FUSION values)",No
+M8 exposure,Exposure,control_justification,Why this control was chosen.,Records the control rationale (FDA C.7).,FDA NAM guidance C.7,none,No,No
+M8 exposure,Exposure,protocol_id,"Treatment protocol. For a physical stimulation, it holds the stimulation parameters.",Links the exposure to its protocol.,ISA Protocol (M7),close: ndhcc:Process.executes_protocol,No,No

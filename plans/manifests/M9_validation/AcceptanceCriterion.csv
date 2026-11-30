@@ -1,0 +1,12 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M9 validation,AcceptanceCriterion,acceptance_criterion_id,Unique identifier of the criterion. Global.,Identifies the criterion. Results link to it.,NAMHub key convention (D11),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M9 validation,AcceptanceCriterion,context_of_use_id,"Context of use that selects the criterion, if any.",Links a criterion to its context of use.,NAMHub key,close: ndhcc:QCThreshold.selected_by_cou,No,No
+M9 validation,AcceptanceCriterion,metric,Metric that the criterion applies to.,Names the metric.,"FDA AI draft; FDA NAM guidance; STATO, OBI or BAO meanings",exact: ndhcc:AcceptanceCriterion.metric,"Yes (MetricEnum, new)",Yes
+M9 validation,AcceptanceCriterion,comparator_operator,"At least, at most, equal to, within range.",Tells how to compare a result with the threshold.,NAMHub-minted,exact: ndhcc:AcceptanceCriterion.comparator_operator,Yes (new enum),Yes
+M9 validation,AcceptanceCriterion,threshold,"Threshold value, or the lower bound for within range.",Gives the threshold.,FDA CDRH 2023; FDA AI draft,exact: ndhcc:AcceptanceCriterion.threshold,No,Yes
+M9 validation,AcceptanceCriterion,threshold_upper,"Upper bound, only for within range.",Gives the upper bound.,FDA CDRH 2023; FDA AI draft,close: ndhcc:AcceptanceCriterion.threshold,No,Conditional: required when comparator_operator is within range
+M9 validation,AcceptanceCriterion,unit,"Unit of the threshold, or dimensionless.",Gives the unit.,UO,close: ndhcc:QCTestDefinition.unit,Yes (new unit enum),No
+M9 validation,AcceptanceCriterion,applies_to_assay,Assays where a general QC threshold applies. Empty means all.,Scopes a general QC criterion.,OBI (AssayEnum),close: ndhcc:QCTestDefinition.applies_to_assays,Yes (AssayEnum),No
+M9 validation,AcceptanceCriterion,applies_to_level,Processing levels where a general QC threshold applies. Empty means all.,Scopes a general QC criterion.,NAMHub processing levels,exact: ndhcc:QCThreshold.applies_to_level,Yes (ProcessLevelEnum),No
+M9 validation,AcceptanceCriterion,prespecified_date,Date the criterion was set.,Shows that the criterion came before the evidence.,FDA CDRH 2023; FDA AI draft,close: ndhcc:CredibilityGoal.prespecified_at,No,No
+M9 validation,AcceptanceCriterion,criterion_source,"Guidance, SOP or protocol that gives the criterion: protocol_id, DOI or URL.",Cites the origin of the criterion.,FDA CDRH 2023; FDA AI draft,close: ndhcc:AcceptanceCriterion.source_statement,No,No

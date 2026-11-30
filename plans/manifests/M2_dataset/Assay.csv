@@ -1,0 +1,12 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M2 assay and dataset,Assay,study_id,Study identifier linking to the Studies table (syn75404711).,Links the assay to its study. Part of the key.,ISA Study; FUSION Assay study,exact: ndhcc:Assay.study,No,Yes
+M2 assay and dataset,Assay,assay_id,Unique identifier of the assay within the study.,Identifies the assay. Datasets link to it.,NAMHub key convention (D11); FUSION source_identifier,exact: ndhcc:NamedThing.source_identifier,No,Yes
+M2 assay and dataset,Assay,assay_name,Name of the assay.,Gives the display name.,FUSION title; ISA Assay,exact: ndhcc:NamedThing.title,No,Yes
+M2 assay and dataset,Assay,description,Free-text description.,Describes the assay.,dcterms:description,exact: ndhcc:NamedThing.description,No,No
+M2 assay and dataset,Assay,nam_id,NAM that the assay realizes.,Links the data to the NAM. Studies that did not develop the NAM use it this way.,FUSION Assay nam (BFO:0000055 realizes) (D35),exact: ndhcc:Assay.nam,No,Yes
+M2 assay and dataset,Assay,context_of_use_id,Context of use that the assay serves.,Links the data to its context of use.,FUSION Assay context_of_use,exact: ndhcc:Assay.context_of_use,No,No
+M2 assay and dataset,Assay,assay,Assay technology.,Gives the assay type once for all datasets of the assay. Moved from Datasets.,"OBI meaning, BAO mapping (D5); FUSION Assay technology_type",exact: ndhcc:Assay.technology_type,Yes (AssayEnum),Yes
+M2 assay and dataset,Assay,species,Species of the material that the assay measures.,Gives the species once for all datasets of the assay. Moved from Datasets.,NCBITaxon; FUSION Assay species,exact: ndhcc:Assay.species,Yes (SpeciesEnum),Yes
+M2 assay and dataset,Assay,model_system_id,Model system types that the assay runs on.,Links the assay to its biological systems.,FUSION Assay runs_on,close: ndhcc:Assay.runs_on,No,No
+M2 assay and dataset,Assay,device_id,Device types that the assay runs on.,Links the assay to its devices.,FUSION Assay runs_on,close: ndhcc:Assay.runs_on,No,No
+M2 assay and dataset,Assay,landscape_id,Landscape plan row that the assay fulfils.,Links planned and delivered data. The applicable standards and contribution lead are reached through it.,FUSION Assay landscape_id; LandscapeSurveyRecord produces_assay,exact: ndhcc:Assay.landscape_id,No,No

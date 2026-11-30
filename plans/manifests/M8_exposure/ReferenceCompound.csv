@@ -1,0 +1,4 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M8 exposure,ReferenceCompound,reference_compound_set_id,Set that the compound belongs to. Part of the key.,Links the compound to its set.,NAMHub key,broad: ndhcc:ReferenceOrComparator.comparator_text,No,Yes
+M8 exposure,ReferenceCompound,test_article_id,Compound. Part of the key.,Links the set to the compound.,NAMHub key,close: ndhcc:Exposure.agent,No,Yes
+M8 exposure,ReferenceCompound,expected_outcome,Known result of the compound for the endpoint of the set.,Gives the value that M9 compares the NAM result with.,FDA NAM guidance C.7,none,No,No

@@ -1,0 +1,27 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M3 nam,NAMs,nam_id,Unique identifier of the NAM.,"Identifies the NAM catalog entry. Global, so that many studies can use it.",NAMHub portal table syn75404716; NAMHub NAM catalog key,exact: ndhcc:NamedThing.source_identifier,No,Yes
+M3 nam,NAMs,nam_name,Display name of the NAM.,Gives the display name of the NAM.,NAMHub portal table syn75404716,exact: ndhcc:NamedThing.title,No,Yes
+M3 nam,NAMs,description,Free-text description.,Describes the NAM in free text.,NAMHub portal table syn75404716; dcterms:description,exact: ndhcc:NamedThing.description,No,No
+M3 nam,NAMs,development_status,Current development stage of the NAM.,Gives the development stage of the NAM.,NAMHub portal table syn75404716,exact: ndhcc:NAM.development_status,Yes (DevelopmentStatusEnum),No
+M3 nam,NAMs,namo_id,"NAMO class as a CURIE, e.g. namo:Organoid.","Binds the NAM to its NAMO class (FUSION namo_term, D41). NAMO gives the class and category from the ID.",NAMHub portal table syn75404716,exact: ndhcc:NAMOBinding.namo_term,No,No
+M3 nam,NAMs,endpoints_measured,Biological or chemical endpoints the NAM measures.,Gives the functional readouts of the NAM (FDA NAM guidance B).,NAMHub portal table syn75404716,exact: ndhcc:NAM.endpoints_measured,No,No
+M3 nam,NAMs,study_id,The study that develops the NAM.,"Names the developing study (FUSION developed_by_study, D35). Other studies use the NAM through Assay.nam_id.",NAMHub portal table syn75404716; ISA Study; C2M2 project,exact: ndhcc:NAM.developed_by_study,No,Yes
+M3 nam,NAMs,external_link,External URL for additional resources.,Links to external resources about the record.,NAMHub portal table syn75404716,exact: ndhcc:NAM.external_link,No,No
+M3 nam,NAMs,synapse_entity_id,Synapse project or entity ID (syn-prefixed).,Links the record to a Synapse entity.,NAMHub portal table syn75404716,close: ndhcc:NamedThing.synapse_bindings,No,No
+M3 nam,NAMs,acknowledgement_statements,Required attribution or acknowledgement text for data reuse.,Gives the text that reusers must include.,NAMHub portal table syn75404716,exact: ndhcc:NAM.acknowledgement_statements,No,No
+M3 nam,NAMs,portal_display,Whether this record should be displayed on the public portal.,Controls whether the portal shows the record.,NAMHub portal table syn75404716,none,No,No
+M3 nam,NAMs,nam_kind,"Kind of tested system that the NAM is: in vitro cellular system, organoid, microphysiological system, in chemico system, in silico model, in vivo system, composite NAM.",Classifies the NAM with the FUSION kind. NAMO detail comes from namo_id.,"FUSION (NDHCC) NAMKindEnum, values verbatim (D41)",exact: ndhcc:NAM.nam_kind,"Yes (NAMKindEnum, new; FUSION values)",Yes
+M3 nam,NAMs,model_system_id,Model system types that the NAM specifies.,"Links the NAM to its biological system types. Their descriptors (species, tissue, cell type, modeled disease) are on ModelSystem.",FUSION NAM uses_system (D36),exact: ndhcc:NAM.uses_system,No,No
+M3 nam,NAMs,device_id,Device types that the NAM specifies.,Links the NAM to its device types.,FUSION NAM uses_system (D36); FDA NAM guidance C.9,close: ndhcc:NAM.uses_system,No,No
+M3 nam,NAMs,physiological_features_assessed,Physiological features of the modeled tissue that the NAM reproduces.,States which physiological features of the modeled tissue the NAM reproduces (FDA NAM guidance B).,FDA NAM guidance B,none,No,No
+M3 nam,NAMs,human_relevance_rationale,Why the NAM is relevant to human biology.,States why the NAM is relevant to human biology (FDA NAM guidance B).,FDA NAM guidance B,none,No,No
+M3 nam,NAMs,detection_method,How the readouts are detected.,Gives how the readouts are detected (FDA C.1).,FDA NAM guidance C.1,none,No,No
+M3 nam,NAMs,statistical_method,How the readouts are analysed.,Gives how the readouts are analysed (FDA C.2).,FDA NAM guidance C.2,none,No,No
+M3 nam,NAMs,result_classification_criteria,"How a result is classified, for example as positive or negative.","Gives how a result is classified, for example positive or negative (FDA C.2).",FDA NAM guidance C.2,none,No,No
+M3 nam,NAMs,assay_working_duration,Time for which the NAM stays usable for an assay.,Gives how long the NAM stays usable for an assay (FDA C.4).,FDA NAM guidance C.4,none,No,No
+M3 nam,NAMs,assay_working_duration_unit,Unit of the working duration.,Gives the unit of the working duration.,UO,none,Yes (TimeUnitEnum),No
+M3 nam,NAMs,parent_nam_id,NAMs that this NAM is adapted from.,Names the NAMs that this NAM is adapted from.,prov:wasDerivedFrom,close: ndhcc:NAM.components,No,No
+M3 nam,NAMs,component_nam_id,Catalog NAMs that are parts of this NAM.,"Names the catalog NAMs that are parts of this NAM, for example the organ models of a multi-organ chip.",BFO:0000051 (has part),exact: ndhcc:NAM.components,No,No
+M3 nam,NAMs,previous_version_nam_id,Earlier version of this NAM.,Names the earlier version of this NAM.,prov:wasRevisionOf,none,No,No
+M3 nam,NAMs,protocol_id,Protocols that define the NAM.,"Links the record to the protocols that made or define it (M7). The protocol holds its type, version and parameters once.",ISA Protocol (M7),close: ndhcc:Process.executes_protocol,No,No
+M3 nam,NAMs,access_requirement_id,Synapse access requirement IDs that apply to the NAM resources.,Links the record to its Synapse access requirements (M11).,MC2 AccessRequirementKey; Synapse AR (M11),close: ndhcc:NAM.access_condition,No,No

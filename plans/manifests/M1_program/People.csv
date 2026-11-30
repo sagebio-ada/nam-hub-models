@@ -1,0 +1,12 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M1 program,People,investigator_id,Unique identifier for the investigator.,Identifies the person.,NAMHub portal table syn75404714,exact: ndhcc:NamedThing.source_identifier,No,No
+M1 program,People,first_name,First name.,"Gives the first name, for display.",NAMHub portal table syn75404714,exact: ndhcc:Person.given_name,No,Yes
+M1 program,People,last_name,Last name.,"Gives the last name, for display.",NAMHub portal table syn75404714,exact: ndhcc:Person.family_name,No,Yes
+M1 program,People,institution,"Affiliated institution(s), as ROR-anchored values.",Gives the institutions as ROR-anchored values (FAIR rubric metric 7).,NAMHub portal table syn75404714; ROR (InstitutionEnum); schema:affiliation; FAIR rubric metric 7,exact: ndhcc:Person.affiliation,"Yes (InstitutionEnum, new)",No
+M1 program,People,role,Role in the NAMHub program.,Gives the role of the person in the program.,NAMHub portal table syn75404714,exact: ndhcc:Person.investigator_role,Yes (RoleEnum),No
+M1 program,People,study_id,Study identifier linking to the Studies table (syn75404711).,"Links the record to its study. Through the study, the record reaches its grant, institution and metadata licence (M0 FAIR field map).",NAMHub portal table syn75404714; ISA Study; C2M2 project,close: ndhcc:Study.study_leads,No,No
+M1 program,People,grant_id,Grant identifier linking to the Grants table (syn75404715).,Links the record to its grant (FAIR rubric metric 6).,NAMHub portal table syn75404714; FAIR rubric metric 6,close: ndhcc:Grant.investigators,No,No
+M1 program,People,orcid_id,ORCID persistent digital identifier.,Identifies the person with a persistent ID.,NAMHub portal table syn75404714; ORCID,exact: ndhcc:Person.orcid_id,No,No
+M1 program,People,synapse_id,Synapse user account ID.,Links the person to a Synapse account.,NAMHub portal table syn75404714,close: ndhcc:NamedThing.synapse_bindings,No,No
+M1 program,People,email,Contact email address.,Gives a contact address (FAIR rubric metric 16).,NAMHub portal table syn75404714; schema:email; FAIR rubric metric 16,exact: ndhcc:Person.email,No,No
+M1 program,People,portal_display,Whether this record should be displayed on the public portal.,Controls whether the portal shows the record.,NAMHub portal table syn75404714,none,No,No

@@ -1,0 +1,32 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M4 model,InSilicoModel,study_id,Study identifier linking to the Studies table (syn75404711).,Links the model to its study.,ISA Study; C2M2 project,none,No,Yes
+M4 model,InSilicoModel,in_silico_model_id,Unique identifier of the in silico model within the study.,Identifies the model. Output files and assessments link to it.,NAMHub key convention (M0),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M4 model,InSilicoModel,nam_id,NAM catalog entry that this model is an instance of.,Links the model to its catalog entry.,NAMHub NAM catalog key,close: ndhcc:NAM.uses_software,No,Yes
+M4 model,InSilicoModel,model_form,"Form of the model: first-principles or mechanistic, data-driven, or hybrid.",Decides which FDA credibility guidance applies (M9).,D9; FDA CDRH 2023; FDA AI draft 2025,none,Yes (new enum),Yes
+M4 model,InSilicoModel,computational_method,Computational method of the model.,Describes the method.,FDA CDRH 2023 Appendix 2,none,No,No
+M4 model,InSilicoModel,governing_equations_description,Governing equations of the model.,Describes a mechanistic model.,FDA CDRH 2023 Appendix 2,none,No,No
+M4 model,InSilicoModel,parameter_source_description,Sources of the model parameters.,Records where parameter values come from.,FDA CDRH 2023 Appendix 2,none,No,No
+M4 model,InSilicoModel,numerical_methods,Numerical methods and solvers.,Records the numerical methods.,FDA CDRH 2023 Appendix 2,none,No,No
+M4 model,InSilicoModel,software_platform,Software platform of the model.,Names the software.,FDA CDRH 2023,none,No,No
+M4 model,InSilicoModel,software_version,Version of the software platform.,Gives the software version.,FDA CDRH 2023,exact: ndhcc:Software.version_label,No,No
+M4 model,InSilicoModel,model_version,Version of the model.,Gives the model version. A new version is a new row.,FDA AI draft step 4 (version tracking),close: ndhcc:Software.version_label,No,No
+M4 model,InSilicoModel,software_qa_description,Software quality assurance and code verification done.,Records code QA.,FDA CDRH 2023; FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,prediction_scope,What the model predicts and under which conditions.,Gives the scope of predictions.,FDA CDRH 2023,none,No,No
+M4 model,InSilicoModel,quantities_of_interest,Model outputs that the decision uses.,Names the quantities of interest.,FDA CDRH 2023,none,No,No
+M4 model,InSilicoModel,training_dataset_id,"Datasets used to train the model. Synapse ID, CURIE or URL.","Names the training data, for test independence checks.",FDA AI draft step 4; prov:used,close: ndhcc:InSilicoCredibility.training_data_lineage,No,No
+M4 model,InSilicoModel,calibration_dataset_id,"Datasets used to calibrate the model. Synapse ID, CURIE or URL.",Names the calibration data. Calibration is not validation (FDA CDRH 2023).,FDA AI draft step 4; prov:used,none,No,No
+M4 model,InSilicoModel,tuning_dataset_id,"Datasets used to tune the model. Synapse ID, CURIE or URL.",Names the tuning data.,FDA AI draft 4.a.ii (M9 PR 4),none,No,No
+M4 model,InSilicoModel,pretraining_dataset_id,"Datasets used to pretrain the model. Synapse ID, CURIE or URL.",Names the pretraining data.,FDA AI draft 4.a.iii (M9 PR 4),none,No,No
+M4 model,InSilicoModel,pretrained_model_source,URL or DOI of the pretrained model used.,Names the base model.,FDA AI draft 4.a.iii (M9 PR 4),none,No,No
+M4 model,InSilicoModel,model_inputs,Inputs of the model.,Describes a data-driven model.,FDA AI draft step 4,none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator
+M4 model,InSilicoModel,model_outputs,Outputs of the model.,Describes a data-driven model.,FDA AI draft step 4,none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator
+M4 model,InSilicoModel,model_architecture,Architecture or algorithm of the model.,Describes a data-driven model.,FDA AI draft step 4; NAMO ml_algorithm (close),none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator
+M4 model,InSilicoModel,model_features,Features the model uses.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,feature_selection_method,How features were selected.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,loss_function,Loss function used in training.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,modeling_approach_rationale,Why this modeling approach was chosen.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,learning_methodology,"Learning methodology, for example supervised.",Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,training_hyperparameters,Hyperparameters used in training.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,overfitting_control,How overfitting was controlled.,Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,ensemble_methods,"Ensemble methods used, if any.",Describes a data-driven model.,FDA AI draft step 4,none,No,No
+M4 model,InSilicoModel,output_calibration,How model outputs were calibrated.,Describes a data-driven model.,FDA AI draft step 4,none,No,No

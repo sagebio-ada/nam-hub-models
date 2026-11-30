@@ -1,0 +1,9 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M12 provenance,CurationRun,curation_run_id,Unique identifier of the run. Global.,Identifies the run. Assertions link to it.,prov:Activity,close: ndhcc:AssertionActivity.source_identifier,No,Yes
+M12 provenance,CurationRun,agent_type,"Manual agent, automated agent, data analysis pipeline, computational model, text mining agent, image processing agent, or manual validation of automated agent.","Classifies the agent of the run, for example Curie as a text mining agent. Replaces run_method.","Biolink Model 4.4.6 AgentTypeEnum, values verbatim (D42)",close: ndhcc:AssertionActivity.assertion_method,"Yes (AgentTypeEnum; Biolink values, with D29 missing values)",Yes
+M12 provenance,CurationRun,curation_agent,Curator (ORCID) or tool (name).,Names who or what did the run.,prov:wasAssociatedWith,close: ndhcc:AssertionActivity.agent,No,Yes
+M12 provenance,CurationRun,agent_version,Tool version.,Gives the tool version.,PROV-O,none,No,No
+M12 provenance,CurationRun,run_date,Date of the run.,Dates the run.,prov:startedAtTime (candidate),close: ndhcc:AssertionActivity.performed_at,No,Yes
+M12 provenance,CurationRun,schema_version,NAMHub model version that the run filled.,"With the profiles, fixes the curation specification of the run.",NAMHub-minted,none,No,Yes
+M12 provenance,CurationRun,profile_id,Curation profiles that the run used.,Names the extraction rules of the run.,NAMHub key,none,No,Yes
+M12 provenance,CurationRun,study_id,"Study that the run covered, when it covered one study.",Links a single-study run to its study.,ISA Study,none,No,No

@@ -1,0 +1,12 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M4 model,MicrophysiologicalDevice,device_id,Unique identifier of the device type. Global.,Identifies the device type. Biospecimens link to it.,FDA NAM guidance C.9 (D11),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M4 model,MicrophysiologicalDevice,vendor,Supplier of the device.,Names the supplier.,FDA NAM guidance C.9; schema:manufacturer (close),close: ndhcc:Device.vendor,No,No
+M4 model,MicrophysiologicalDevice,catalog_number,Catalog number of the device.,Identifies the product of the supplier.,FDA NAM guidance C.9; schema:productID,close: ndhcc:ReagentFacts.catalog_number,No,No
+M4 model,MicrophysiologicalDevice,device_model,Model name of the device.,Names the device model.,FDA NAM guidance C.9,exact: ndhcc:Device.model_label,No,No
+M4 model,MicrophysiologicalDevice,chip_material,"Material of the chip, for example PDMS.","Records the material, which can absorb compounds.",FDA NAM guidance C.9; NAMO MicrofluidicDesign,none,No,No
+M4 model,MicrophysiologicalDevice,membrane_type,Type of membrane in the device.,Records the membrane.,FDA NAM guidance C.9; NAMO MicrofluidicDesign,none,No,No
+M4 model,MicrophysiologicalDevice,membrane_pore_size,Pore size of the membrane.,Records the pore size.,FDA NAM guidance C.9; NAMO MicrofluidicDesign,none,No,No
+M4 model,MicrophysiologicalDevice,membrane_pore_size_unit,Unit of Membrane Pore Size.,Gives the unit of the pore size.,UO,none,Yes (new UO unit enum),No
+M4 model,MicrophysiologicalDevice,leachables_assessment,"How leachables from the device were assessed, and the result.",Records the leachables check (FDA C.9).,FDA NAM guidance C.9,none,No,No
+M4 model,MicrophysiologicalDevice,compound_adsorption_assessment,"How compound adsorption to the device was assessed, and the result.",Records the adsorption check (FDA C.9).,FDA NAM guidance C.9,none,No,No
+M4 model,MicrophysiologicalDevice,biocompatibility_assessment,"How biocompatibility of the device was assessed, and the result.",Records the biocompatibility check (FDA C.9).,FDA NAM guidance C.9,none,No,No

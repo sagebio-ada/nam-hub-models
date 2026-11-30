@@ -1,0 +1,4 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M8 exposure,ReferenceCompoundSet,reference_compound_set_id,Unique identifier of the reference compound set. Global.,Identifies the set. Credibility evidence rows link to it.,NAMHub key convention (D11),broad: ndhcc:ReferenceOrComparator.comparator_text,No,Yes
+M8 exposure,ReferenceCompoundSet,reference_compound_set_name,Name of the set.,Gives the display name.,FDA NAM guidance C.7,close: ndhcc:ReferenceOrComparator.comparator_text,No,No
+M8 exposure,ReferenceCompoundSet,source_reference,DOI or URL of the publication or guideline that gives the set.,Cites the origin of the set.,FDA NAM guidance C.7,none,No,No

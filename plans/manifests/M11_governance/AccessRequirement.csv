@@ -1,0 +1,6 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M11 governance,AccessRequirement,access_requirement_id,Numeric ID of the Synapse access requirement. Global.,Identifies the AR. The dataset record and NAMs link to it.,MC2 AccessRequirement_id; Synapse AR,close: ndhcc:NamedThing.source_identifier,No,Yes
+M11 governance,AccessRequirement,contributor_name,Name of the contributor who set the AR.,Records who set the AR.,MC2 contributorName,none,No,No
+M11 governance,AccessRequirement,contribution_date,Date the AR was set.,Dates the AR.,MC2 contributionDate,none,No,No
+M11 governance,AccessRequirement,study_id,Study identifier linking to the Studies table (syn75404711).,Links the AR to its study.,MC2 StudyKey,none,No,No
+M11 governance,AccessRequirement,data_use_modifiers,GA4GH DUO terms of the AR.,Gives the data use terms of controlled data (M11 open question 4).,GA4GH DUO,close: ndhcc:AccessCondition.duo_terms,Yes (DataUseModifierEnum),No

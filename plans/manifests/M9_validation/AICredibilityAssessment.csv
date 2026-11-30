@@ -1,0 +1,46 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M9 validation,AICredibilityAssessment,study_id,Study identifier linking to the Studies table (syn75404711).,Links the assessment to its study.,ISA Study; C2M2 project,none,No,Yes
+M9 validation,AICredibilityAssessment,credibility_assessment_id,Unique identifier of the assessment within the study.,Identifies the assessment. Evidence rows link to it.,NAMHub key convention (M0),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M9 validation,AICredibilityAssessment,in_silico_model_id,In silico model that was assessed. Blank for a non-computational NAM.,Links the assessment to its model. The NAM is reached through context_of_use_id.,NAMHub key (M4),close: ndhcc:InSilicoCredibility.software,No,Conditional: required for an in silico framework; checked outside Curator
+M9 validation,AICredibilityAssessment,context_of_use_id,Context of use that the assessment is for.,Links the assessment to its context of use.,NAMHub key,exact: ndhcc:CredibilityAssessment.context_of_use,No,Yes
+M9 validation,AICredibilityAssessment,credibility_framework,"FDA NAM guidance, FDA CDRH 2023, FDA AI draft 2025, or OECD (Q)SAR principles and QAF (secondary).",Names the framework of the assessment.,D9; FUSION CredibilityFrameworkEnum (mapping),exact: ndhcc:CredibilityAssessment.framework,Yes (new enum),Yes
+M9 validation,AICredibilityAssessment,other_evidence_used,"In vitro, in vivo, clinical or process evidence used with the model.",Records other evidence.,FDA CDRH 2023; FDA AI draft,none,No,No
+M9 validation,AICredibilityAssessment,model_risk,"Low, medium or high.","Records the risk judgment. Its inputs are on ContextOfUse; it is stored because the FDA matrix is an example, not a rule.",FDA CDRH 2023; FDA AI draft step 3 (D16); FUSION ModelRisk risk_level,exact: ndhcc:ModelRisk.risk_level,"Yes (new enum, with D29 missing values)",Conditional: required for an in silico framework; checked outside Curator
+M9 validation,AICredibilityAssessment,model_risk_rationale,Reason for each rating.,Explains the ratings.,FDA AI draft step 3,exact: ndhcc:ModelRisk.rationale,No,No
+M9 validation,AICredibilityAssessment,credibility_plan_file_id,Synapse ID of the credibility plan.,Links to the plan document.,FDA AI draft step 6,none,No,No
+M9 validation,AICredibilityAssessment,credibility_report_file_id,Synapse ID of the credibility report.,Links to the report document.,FDA AI draft step 6,none,No,No
+M9 validation,AICredibilityAssessment,report_availability,"Submitted, or held and available to FDA on request.",Records report availability.,FDA AI draft step 6,none,Yes (new enum),No
+M9 validation,AICredibilityAssessment,plan_deviations,Deviations from the plan.,Records deviations.,FDA AI draft step 6,none,No,No
+M9 validation,AICredibilityAssessment,adequacy_outcome,"Adequate, or one of the FDA AI draft step 7 options.",States whether credibility is adequate.,FDA AI draft step 7; FDA CDRH 2023,close: ndhcc:AssessmentResult.value_literal,Yes (new enum),No
+M9 validation,AICredibilityAssessment,adequacy_rationale,Reason for the adequacy outcome.,Explains the adequacy outcome.,FDA CDRH 2023; FDA AI draft,close: ndhcc:AssessmentResult.rationale,No,No
+M9 validation,AICredibilityAssessment,limitations,Limitations of the NAM or model for this context of use.,Records limitations. Replaces model_limitations and the ValidationAssessment slot.,FDA NAM guidance D; FDA CDRH 2023; FDA AI draft; FUSION Limitation,exact: ndhcc:Limitation.limitation_text,No,No
+M9 validation,AICredibilityAssessment,validation_status,"Formally validated; fit for purpose, not formally validated; qualified (FDA DDT or ISTAND).",States the validation status. Moved from ValidationAssessment (D40).,FDA NAM guidance,close: ndhcc:KnowledgeClaim.validation_status,"Yes (new enum, with D29 missing values)",Conditional: expected under the FDA NAM guidance framework; checked outside Curator
+M9 validation,AICredibilityAssessment,benefits,Benefits of the NAM for this context of use.,Records benefits. Moved from ValidationAssessment (D40).,FDA NAM guidance D,none,No,No
+M9 validation,AICredibilityAssessment,contribution_to_risk_assessment,How the NAM contributes to the risk assessment.,Records the contribution. Moved from ValidationAssessment (D40).,FDA NAM guidance D,none,No,No
+M9 validation,AICredibilityAssessment,test_dataset_id,"Test datasets. Synapse ID, CURIE or URL.","Names the test data, for independence checks.","FDA AI draft 4.a.ii, 4.b",close: ndhcc:ModelCard.evaluation_data,No,No
+M9 validation,AICredibilityAssessment,dataset_split_description,How data were split.,Describes the split.,FDA AI draft 4.a.ii,close: ndhcc:ModelCard.evaluation_data,No,No
+M9 validation,AICredibilityAssessment,test_data_independence_method,How test data independence was ensured.,Records independence.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,data_overlap_justification,Justification for any overlap between development and test data.,Explains overlap.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,test_data_applicability_to_cou,"Why the test data fit the context of use, including data drift.",Records applicability.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,data_collection_processing_description,How data were collected and processed.,Records data fitness.,FDA AI draft 4.a.ii,close: ndhcc:InSilicoCredibility.training_data_lineage,No,No
+M9 validation,AICredibilityAssessment,label_annotation_method,How labels were made.,Records data fitness.,FDA AI draft 4.a.ii,none,No,No
+M9 validation,AICredibilityAssessment,data_relevance_rationale,Why the data are relevant.,Records data fitness.,FDA AI draft 4.a.ii,none,No,No
+M9 validation,AICredibilityAssessment,data_reliability_rationale,Why the data are reliable.,Records data fitness.,FDA AI draft 4.a.ii,none,No,No
+M9 validation,AICredibilityAssessment,data_representativeness,How well the data represent the target population.,Records data fitness.,FDA AI draft 4.a.ii,none,No,No
+M9 validation,AICredibilityAssessment,known_biases,Known biases in the data.,Records data fitness.,FDA AI draft 4.a.ii,none,No,No
+M9 validation,AICredibilityAssessment,federated_learning,Yes or no.,Records federated learning use.,FDA AI draft 4.a.ii,none,"Yes (yes/no enum, with D29 missing values)",No
+M9 validation,AICredibilityAssessment,reference_method,Reference method for evaluation.,Records the evaluation reference.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,evaluation_method_rationale,Why the evaluation method was chosen.,Explains the evaluation.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,uncertainty_estimation_method,How uncertainty was estimated.,Records uncertainty estimation.,FDA AI draft 4.b,none,No,No
+M9 validation,AICredibilityAssessment,human_ai_team_evaluated,Yes or no.,Records human-AI team evaluation.,FDA AI draft 4.b,none,"Yes (yes/no enum, with D29 missing values)",No
+M9 validation,AICredibilityAssessment,explainability_approach,Approach to explainability.,Records explainability.,FDA-EMA principle 7,none,No,No
+M9 validation,AICredibilityAssessment,explainability_summary,Summary of the explanations.,Records explainability.,FDA-EMA principle 7,none,No,No
+M9 validation,AICredibilityAssessment,plain_language_summary,Plain-language summary of the model.,Communicates the model to non-experts.,FDA-EMA principle 10 (D9),none,No,No
+M9 validation,AICredibilityAssessment,gxp_context,"GLP, GCP, GMP, GVP, not applicable.",Records the GxP context.,FDA-EMA principles 2 and 3,none,Yes (new enum),No
+M9 validation,AICredibilityAssessment,risk_controls_description,Risk controls in place.,Records risk controls.,FDA-EMA principles 2 and 3,none,No,No
+M9 validation,AICredibilityAssessment,self_evolving,Whether the model changes itself after deployment.,Records life cycle behaviour.,FDA AI draft IV.B,none,"Yes (yes/no enum, with D29 missing values)",No
+M9 validation,AICredibilityAssessment,data_drift_monitored,Yes or no.,Records drift monitoring.,FDA AI draft IV.B; FDA-EMA principle 9,none,"Yes (yes/no enum, with D29 missing values)",No
+M9 validation,AICredibilityAssessment,monitoring_metrics,Metrics monitored after deployment.,Records monitoring.,FDA AI draft IV.B,none,No,No
+M9 validation,AICredibilityAssessment,monitoring_frequency,How often monitoring runs.,Records monitoring.,FDA AI draft IV.B,none,No,No
+M9 validation,AICredibilityAssessment,retest_triggers,Events that cause a retest.,Records life cycle controls.,FDA AI draft IV.B,none,No,No
+M9 validation,AICredibilityAssessment,quality_management_reference,Quality management system that covers the model.,Records life cycle controls.,FDA-EMA principle 9,none,No,No

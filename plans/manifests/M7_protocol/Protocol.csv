@@ -1,0 +1,9 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M7 protocol,Protocol,protocol_id,Unique identifier of the protocol. Global: studies share protocols.,"Identifies the protocol. Biospecimens, exposures, files and NAMs link to it.",ISA Protocol (D11),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M7 protocol,Protocol,protocol_name,Name of the protocol.,Gives the display name of the protocol.,ISA Protocol name,close: ndhcc:NamedThing.title,No,Yes
+M7 protocol,Protocol,protocol_type,"Type of protocol: cell culture, differentiation, dissociation, nuclei isolation, sectioning, nucleic acid extraction, library preparation, sequencing, treatment, data transformation, other.","Classifies the protocol. For a biospecimen, it gives the derivation step.",ISA Protocol protocolType; OBI planned process terms (data transformation OBI:0200000); C2M2 biosample.sample_prep_method,exact: ndhcc:Protocol.protocol_type,Yes (new enum),Yes
+M7 protocol,Protocol,protocol_version,Version of the protocol.,Gives the version. A new version is a new row.,ISA Protocol version,exact: ndhcc:ProtocolVersion.version_label,No,No
+M7 protocol,Protocol,protocol_link,"Link to the protocol: a protocols.io page, a DOI, a code repository, a notebook or another URL.",Links to the full protocol text or code. Replaces the per-file protocol_link and workflow_link.,ISA Protocol uri,exact: ndhcc:ProtocolVersion.protocol_uri,No,No
+M7 protocol,Protocol,description,Free-text description.,Describes the protocol.,dcterms:description,exact: ndhcc:NamedThing.description,No,No
+M7 protocol,Protocol,parameters_description,Parameters and settings of the protocol.,Gives the parameters once for every record that used the protocol.,ISA Protocol parameters; FDA NAM guidance C.1,close: ndhcc:ProtocolVersion.parameters,No,No
+M7 protocol,Protocol,previous_version_protocol_id,Earlier version of this protocol.,Links versions of one protocol.,prov:wasRevisionOf,none,No,No
