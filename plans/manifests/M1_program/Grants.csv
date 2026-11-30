@@ -1,0 +1,10 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M1 program,Grants,grant_id,Grant identifier linking to the Grants table (syn75404715).,Identifies the grant. Other records link to it.,NAMHub portal table syn75404715; FAIR rubric metric 6,exact: ndhcc:NamedThing.source_identifier,No,Yes
+M1 program,Grants,grant_name,Full title of the grant.,Gives the title of the grant.,NAMHub portal table syn75404715,exact: ndhcc:NamedThing.title,No,No
+M1 program,Grants,grant_number,NIH grant number (e.g. UM1TR006029).,Gives the funder number of the grant.,NAMHub portal table syn75404715,exact: ndhcc:Grant.grant_number,No,No
+M1 program,Grants,grant_type,"Grant mechanism type (e.g. UM1, R01).",Gives the grant mechanism.,NAMHub portal table syn75404715,exact: ndhcc:Grant.grant_type,No,No
+M1 program,Grants,grant_institution,Institution holding the grant.,Names the institution that holds the grant.,NAMHub portal table syn75404715,exact: ndhcc:Grant.grant_institution,No,No
+M1 program,Grants,abstract,Grant abstract.,"Gives the grant abstract, for display.",NAMHub portal table syn75404715,exact: ndhcc:Grant.abstract,No,No
+M1 program,Grants,investigator,Name of the principal investigator.,Names the principal investigator.,NAMHub portal table syn75404715,exact: ndhcc:Grant.investigators,No,No
+M1 program,Grants,funding_agency,"Funding agency or agencies, as ROR-anchored values.",Gives the funders as ROR-anchored values.,NAMHub portal table syn75404715; ROR (FunderEnum); exact mapping to funder,exact: ndhcc:Grant.funding_agency,Yes (FunderEnum),No
+M1 program,Grants,nih_reporter_link,URL to the grant record on NIH Reporter.,Links to the NIH RePORTER record.,NAMHub portal table syn75404715,exact: ndhcc:Grant.nih_reporter_link,No,No

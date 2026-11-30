@@ -1,0 +1,15 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M1 program,Publications,pub_med_id,PubMed identifier (PMID).,Identifies the publication with its PubMed ID.,NAMHub portal table syn75404744; PubMed,exact: ndhcc:Publication.pubmed_id,No,No
+M1 program,Publications,publication_title,Full title of the publication.,Gives the title of the publication.,NAMHub portal table syn75404744,exact: ndhcc:NamedThing.title,No,Yes
+M1 program,Publications,authors,Author list.,"Lists the authors, for display and citation.",NAMHub portal table syn75404744,exact: ndhcc:Publication.authors,No,No
+M1 program,Publications,journal,Journal name.,"Gives the journal, for display.",NAMHub portal table syn75404744,exact: ndhcc:Publication.journal,No,No
+M1 program,Publications,publication_year,Year of publication.,Gives the year of publication.,NAMHub portal table syn75404744,exact: ndhcc:Publication.publication_year,No,No
+M1 program,Publications,doi,Digital Object Identifier (DOI).,"Gives the DOI, a persistent identifier (FAIR rubric metrics 1 and 4).",NAMHub portal table syn75404744; DOI,exact: ndhcc:Publication.doi,No,No
+M1 program,Publications,pub_med_link,URL to the PubMed entry.,Links to the PubMed page.,NAMHub portal table syn75404744; PubMed,exact: ndhcc:Publication.pubmed_link,No,No
+M1 program,Publications,keywords,Publication keywords or MeSH terms.,"Gives keywords, for search.",NAMHub portal table syn75404744; MeSH,exact: ndhcc:Publication.keywords,No,No
+M1 program,Publications,study_id,Study identifier linking to the Studies table (syn75404711).,"Links the record to its study. Through the study, the record reaches its grant, institution and metadata licence (M0 FAIR field map).",NAMHub portal table syn75404744; ISA Study; C2M2 project,exact: ndhcc:Publication.about_studies,No,No
+M1 program,Publications,grant_id,Grant identifier linking to the Grants table (syn75404715).,Links the record to its grant (FAIR rubric metric 6).,NAMHub portal table syn75404744; FAIR rubric metric 6,exact: ndhcc:Publication.about_grants,No,No
+M1 program,Publications,nam_id,NAM identifier(s) linking to the NAMs table (syn75404716).,Links the publication to the NAMs it describes. This is the only store of the NAM-publication link.,NAMHub portal table syn75404744; NAMHub NAM catalog key,exact: ndhcc:Publication.about_nams,No,No
+M1 program,Publications,data_type,Broad category of the data type.,Gives the data categories the publication reports.,NAMHub portal table syn75404744,exact: ndhcc:Publication.data_types,Yes (DataCategoryEnum),No
+M1 program,Publications,assay,Experimental assay or method.,Gives the assays the publication reports.,NAMHub portal table syn75404744; OBI with BAO mappings (D5); FAIR rubric metric 10,exact: ndhcc:Assay.technology_type,Yes (AssayEnum),No
+M1 program,Publications,synapse_entity_id,Synapse project or entity ID (syn-prefixed).,Links the record to a Synapse entity.,NAMHub portal table syn75404744,close: ndhcc:NamedThing.synapse_bindings,No,No

@@ -1,0 +1,11 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M8 exposure,TestArticle,test_article_id,Unique identifier of the test article. Global.,Identifies the article. Exposures and reference compounds link to it.,NAMHub key convention (D11),close: ndhcc:NamedThing.source_identifier,No,Yes
+M8 exposure,TestArticle,test_article_name,Name of the test article.,Gives the display name.,schema:name,close: ndhcc:ControlledValue.canonical_label,No,No
+M8 exposure,TestArticle,agent,"Agent, when it is in the shared agent enum.",Identifies the substance with a controlled value.,"NCIT, with CHEBI and PubChem mappings (shared with Treatment, M5)",close: ndhcc:Exposure.agent,"Yes (TherapeuticAgentEnum or AgentEnum, M5 open question 4)","Conditional: one of agent, chebi_id, pubchem_cid or dtxsid expected for a chemical; checked outside Curator"
+M8 exposure,TestArticle,chebi_id,"ChEBI ID of the substance, when agent is empty.",Identifies a substance that the enum does not have.,ChEBI (D6b); pattern ^CHEBI:\d+$,close: ndhcc:ControlledValue.maps_to,No,Conditional: see agent
+M8 exposure,TestArticle,pubchem_cid,"PubChem compound ID, when agent is empty.",Identifies a substance that the enum does not have.,PubChem; C2M2 substance; pattern ^\d+$,close: ndhcc:ControlledValue.maps_to,No,Conditional: see agent
+M8 exposure,TestArticle,dtxsid,"EPA CompTox DSSTox substance ID, when agent is empty.",Identifies a toxicology chemical.,EPA CompTox; pattern ^DTXSID\d+$,exact: ndhcc:Exposure.dsstox_id,No,Conditional: see agent
+M8 exposure,TestArticle,description,"Free-text description, for example of a genetic perturbation.","Describes articles with no chemical ID, for example an siRNA.",dcterms:description,exact: ndhcc:NamedThing.description,No,No
+M8 exposure,TestArticle,preparation,How the test article was prepared.,Records preparation (FDA C.1).,FDA NAM guidance C.1,none,No,No
+M8 exposure,TestArticle,storage,How the test article was stored.,Records storage (FDA C.1).,FDA NAM guidance C.1,none,No,No
+M8 exposure,TestArticle,vehicle,Vehicle or solvent of the test article.,"Records the vehicle, which a vehicle control matches.",FDA NAM guidance C.1,exact: ndhcc:Exposure.vehicle,No,No

@@ -1,0 +1,24 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M9 validation,AssessmentResult,study_id,Study identifier linking to the Studies table (syn75404711).,Links the result to its study.,ISA Study; C2M2 project,none,No,Yes
+M9 validation,AssessmentResult,assessment_result_id,Unique identifier of the result within the study.,Identifies the result.,NAMHub key convention (M0),close: ndhcc:NamedThing.source_identifier,No,Yes
+M9 validation,AssessmentResult,target_template,Template of the assessed record.,"With target_id, names any assessed record.",Shared with M12 Assertion,close: ndhcc:AssessmentResult.target,"Yes (NAMHub template-name enum, new)",Yes
+M9 validation,AssessmentResult,target_id,Key of the assessed record.,"With target_template, names any assessed record.",Shared with M12 Assertion,close: ndhcc:AssessmentResult.target,No,Yes
+M9 validation,AssessmentResult,assessment_dimension,"QC, technical characterization, performance, concordance or credibility, with sub-values.",Groups results by what they assess.,FDA NAM guidance C and D; FDA CDRH 2023; NAMO StructuredConcordanceResult (mapping),exact: ndhcc:AssessmentResult.assessment_dimension,"Yes (AssessmentDimensionEnum, new)",Yes
+M9 validation,AssessmentResult,metric,Metric of the result.,Names the metric.,"FDA AI draft; FDA NAM guidance; STATO, OBI or BAO meanings",close: ndhcc:QCMetricResult.metric_name,"Yes (MetricEnum, new)",Yes
+M9 validation,AssessmentResult,data_split,"Training, tuning, test or external.",Tells which data the result comes from.,FDA AI draft,none,"Yes (new enum, with D29 missing values)",No
+M9 validation,AssessmentResult,result_value,Numeric result.,Gives the numeric result.,FDA AI draft; FDA NAM guidance,close: ndhcc:AssessmentResult.value_literal,No,Conditional: result_value or value_text; checked outside Curator
+M9 validation,AssessmentResult,value_text,"Categorical result, for example pass.",Gives a non-numeric result.,NAMHub-minted,close: ndhcc:QCMetricResult.value_text,No,Conditional: result_value or value_text; checked outside Curator
+M9 validation,AssessmentResult,unit,"Unit of the value, or dimensionless.",Gives the unit.,UO,close: ndhcc:QuantityValue.unit,Yes (new unit enum),No
+M9 validation,AssessmentResult,ci_lower,Lower bound of the confidence interval.,Gives the uncertainty of the estimate.,FDA AI draft,none,No,No
+M9 validation,AssessmentResult,ci_upper,Upper bound of the confidence interval.,Gives the uncertainty of the estimate.,FDA AI draft,none,No,No
+M9 validation,AssessmentResult,ci_level,"Confidence level of the interval, for example 0.95.",Gives the confidence level.,FDA AI draft,none,No,No
+M9 validation,AssessmentResult,sample_size,Number of items assessed.,Gives the sample size.,FDA AI draft,none,No,No
+M9 validation,AssessmentResult,method_protocol_id,Protocol or computational protocol that made the result.,Links the result to its method.,"ISA Protocol (M7, D24)",close: ndhcc:AssessmentResult.method,No,No
+M9 validation,AssessmentResult,acceptance_criterion_id,Criterion that the result is compared with.,Links the result to its criterion.,NAMHub key,close: ndhcc:QualityAssessment.against_threshold,No,No
+M9 validation,AssessmentResult,outcome,"Met, not met, inconclusive.",States the result against the criterion.,NAMHub-minted,close: ndhcc:QCMetricResult.outcome,"Yes (new enum, with D29 missing values)",Conditional: required when acceptance_criterion_id is set
+M9 validation,AssessmentResult,evidence_dataset_id,"Data the result was computed from. Synapse ID, CURIE or URL.","Names the evidence data, for test independence checks.",prov:used,close: ndhcc:AssessmentResult.evidence_basis,No,No
+M9 validation,AssessmentResult,results_file_id,Synapse ID of the report file with the full results. Pattern ^syn\d+$.,Links a summary result to a QC report file with per-sample values.,Synapse ID,none,No,No
+M9 validation,AssessmentResult,assessment_date,Date of the assessment.,Dates the result.,NAMHub-minted,exact: ndhcc:AssessmentResult.assessed_at,No,Yes
+M9 validation,AssessmentResult,assessor,"ORCID of the person, or the name of the organization.",Names who did the assessment.,ORCID,exact: ndhcc:AssessmentResult.assessor,No,No
+M9 validation,AssessmentResult,status,"Draft, issued, superseded, withdrawn.",Shows whether the result is current.,"FUSION AssessmentStatusEnum, values verbatim (D37)",exact: ndhcc:AssessmentResult.status,Yes (AssessmentStatusEnum; FUSION values),Yes
+M9 validation,AssessmentResult,supersedes_assessment_result_id,Result that this row replaces.,Links a corrected result to the old one.,prov:wasRevisionOf (candidate),exact: ndhcc:AssessmentResult.supersedes,No,No

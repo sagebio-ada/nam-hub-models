@@ -1,0 +1,21 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M4 model,CultureProtocol,protocol_id,Unique identifier of the protocol. Global: studies share protocols.,"Identifies the protocol. Biospecimens, exposures, files and NAMs link to it.",ISA Protocol (D11),exact: ndhcc:NamedThing.source_identifier,No,Yes
+M4 model,CultureProtocol,protocol_name,Name of the protocol.,Gives the display name of the protocol.,ISA Protocol name,close: ndhcc:NamedThing.title,No,Yes
+M4 model,CultureProtocol,protocol_type,"Type of protocol: cell culture, differentiation, dissociation, nuclei isolation, sectioning, nucleic acid extraction, library preparation, sequencing, treatment, data transformation, other.","Classifies the protocol. For a biospecimen, it gives the derivation step.",ISA Protocol protocolType; OBI planned process terms (data transformation OBI:0200000); C2M2 biosample.sample_prep_method,exact: ndhcc:Protocol.protocol_type,Yes (new enum),Yes
+M4 model,CultureProtocol,protocol_version,Version of the protocol.,Gives the version. A new version is a new row.,ISA Protocol version,exact: ndhcc:ProtocolVersion.version_label,No,No
+M4 model,CultureProtocol,protocol_link,"Link to the protocol: a protocols.io page, a DOI, a code repository, a notebook or another URL.",Links to the full protocol text or code. Replaces the per-file protocol_link and workflow_link.,ISA Protocol uri,exact: ndhcc:ProtocolVersion.protocol_uri,No,No
+M4 model,CultureProtocol,description,Free-text description.,Describes the protocol.,dcterms:description,exact: ndhcc:NamedThing.description,No,No
+M4 model,CultureProtocol,parameters_description,Parameters and settings of the protocol.,Gives the parameters once for every record that used the protocol.,ISA Protocol parameters; FDA NAM guidance C.1,close: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,previous_version_protocol_id,Earlier version of this protocol.,Links versions of one protocol.,prov:wasRevisionOf,none,No,No
+M4 model,CultureProtocol,culture_medium,Culture medium.,Records the medium once for every biospecimen that uses the protocol.,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,serum,Serum and its concentration.,Records serum use (FDA C.8).,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,antibiotics,Antibiotics in the medium.,Records antibiotic use (FDA C.8).,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,growth_factors,Growth factors in the medium.,Records growth factors (FDA C.8).,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,surface_coating,Coating of the culture surface.,Records the culture surface (FDA C.8).,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,incubator_conditions,"Temperature, CO2, O2 and humidity.",Records the incubator conditions (FDA C.8).,FDA NAM guidance C.8,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,matrix_composition,Composition of the extracellular matrix or scaffold.,Records the matrix (NAMO).,NAMO matrix_composition,close: ndhcc:ModelSystem.matrix_or_scaffold,No,No
+M4 model,CultureProtocol,flow_rate,Flow rate of the medium.,Records the flow condition of a microphysiological system.,FDA NAM guidance C.9; NAMO MicrofluidicDesign,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,flow_rate_unit,Unit of Flow Rate.,Gives the unit of the flow rate.,UO,broad: ndhcc:ProtocolVersion.parameters,Yes (new UO unit enum),No
+M4 model,CultureProtocol,shear_stress,Shear stress on the cells.,Records the shear stress of a microphysiological system.,FDA NAM guidance C.9; NAMO MicrofluidicDesign,broad: ndhcc:ProtocolVersion.parameters,No,No
+M4 model,CultureProtocol,shear_stress_unit,Unit of Shear Stress.,Gives the unit of the shear stress.,UO,broad: ndhcc:ProtocolVersion.parameters,Yes (new UO unit enum),No
+M4 model,CultureProtocol,mechanical_stimulation_type,"Type of mechanical stimulation, for example cyclic stretch.",Records mechanical stimulation.,FDA NAM guidance C.9; NAMO MechanicalStimulation,broad: ndhcc:ProtocolVersion.parameters,Yes (new enum),No
