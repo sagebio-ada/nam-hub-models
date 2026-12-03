@@ -947,6 +947,9 @@ enums:
       femur:
         title: "femur"
         meaning: UBERON:0000981
+      skin_of_body:
+        title: "skin of body"
+        meaning: UBERON:0002097
       not_reported:
         title: "Not reported"
 
