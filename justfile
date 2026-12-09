@@ -20,9 +20,12 @@ lint:
 lint-curator:
   uv run curator-lint {{schema}}
 
-# Generate the Data Landscape dictionary that the help guide links to
+# Generate the Data Landscape dictionary: the page the help guide links to,
+# and dist/landscape-dictionary.xlsx to send to contributors.
 gen-landscape-dict:
-  uv run python src/namhub/landscape_dictionary.py {{schema}} -o docs/landscape-dictionary.md
+  uv run python src/namhub/landscape_dictionary.py {{schema}} \
+    -o docs/landscape-dictionary.md \
+    --xlsx dist/landscape-dictionary.xlsx
 
 # Generate Synapse Curator JSON schemas, one per class
 gen-curator:

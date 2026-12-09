@@ -1,25 +1,37 @@
 """Generate the Data Landscape dictionary from the LinkML schema.
 
-Writes one Markdown page describing every field of the Landscape class, with the
-permissible values of each field that takes them. The page is the reference that
-the Data Landscape help guide points at, so it names fields by their titles, the
-wording a contributor sees in the form, and keeps the schema's own key beside
-each one for anyone working against the Curator or Synapse route.
+Describes every field of the Landscape class, with the permissible values of each
+field that takes them. Fields are named by their titles, the wording a contributor
+sees in the form, with the schema's own key beside each one for anyone working
+against the Curator or Synapse route.
 
-Lists longer than COLLAPSE_OVER are folded behind a summary so the page stays
-scannable; GitHub renders the <details> element, as does MkDocs.
+Two outputs, from the same reading of the schema: a Markdown page the help guide
+links to, and a workbook to send to contributors, who fill the landscape in a
+spreadsheet and can copy values straight out of it.
+
+In Markdown, lists longer than COLLAPSE_OVER are folded behind a summary so the
+page stays scannable; GitHub renders the <details> element, as does MkDocs.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from linkml_runtime import SchemaView
 from linkml_runtime.linkml_model.meta import SlotDefinition
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.hyperlink import Hyperlink
 
 CLASS_NAME = "Landscape"
 COLLAPSE_OVER = 40
+
+FONT = "Arial"
+# Excel forbids these in a sheet name, and caps it at 31 characters.
+SHEET_FORBIDDEN = re.compile(r"[:\\/?*\[\]]")
 
 
 def titleize(name: str) -> str:
@@ -131,18 +143,106 @@ def render(view: SchemaView) -> str:
     return "".join(out)
 
 
+def sheet_name(title: str) -> str:
+    return SHEET_FORBIDDEN.sub("", title)[:31]
+
+
+def style_header(sheet, widths: list[int]) -> None:
+    """Bold the first row, freeze it, and size the columns."""
+    for column, width in enumerate(widths, start=1):
+        sheet.column_dimensions[get_column_letter(column)].width = width
+    for cell in sheet[1]:
+        cell.font = Font(name=FONT, bold=True)
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+
+
+def write_sheet(sheet, header: list[str], rows, widths: list[int], wrap_last: bool) -> None:
+    sheet.append(header)
+    for row in rows:
+        sheet.append(row)
+    for row in sheet.iter_rows(min_row=2):
+        for cell in row:
+            cell.font = Font(name=FONT)
+            cell.alignment = Alignment(vertical="top", wrap_text=wrap_last)
+    style_header(sheet, widths)
+
+
+def write_workbook(view: SchemaView, path: Path) -> None:
+    """The dictionary as a workbook: the fields, then a sheet per value list."""
+    landscape = view.get_class(CLASS_NAME)
+    slots = [view.induced_slot(name, CLASS_NAME) for name in landscape.slots]
+
+    book = Workbook()
+    fields = book.active
+    fields.title = "Fields"
+
+    rows, targets = [], {}
+    for slot in slots:
+        title = slot.title or titleize(slot.name)
+        label, enum = field_range(view, slot)
+        if enum:
+            values = f"{len(value_rows(enum))} values"
+            targets[len(rows) + 2] = sheet_name(title)
+        elif label == "string":
+            values = "Free text"
+        else:
+            values = label
+        if slot.multivalued:
+            values += ", several permitted"
+        rows.append(
+            [title, slot.name, "Yes" if slot.required else "", values, slot.description or ""]
+        )
+
+    write_sheet(
+        fields,
+        ["Field", "Schema key", "Required", "Values", "Description"],
+        rows,
+        [30, 28, 10, 26, 90],
+        wrap_last=True,
+    )
+
+    # Click the Values cell to jump to that field's sheet.
+    for row, target in targets.items():
+        cell = fields.cell(row=row, column=4)
+        cell.hyperlink = Hyperlink(ref=cell.coordinate, location=f"'{target}'!A1")
+        cell.font = Font(name=FONT, color="0563C1", underline="single")
+
+    for slot in slots:
+        _, enum = field_range(view, slot)
+        if not enum:
+            continue
+        title = slot.title or titleize(slot.name)
+        sheet = book.create_sheet(sheet_name(title))
+        write_sheet(
+            sheet,
+            ["Value", "Schema key", "Description"],
+            [list(row) for row in value_rows(enum)],
+            [46, 46, 90],
+            wrap_last=True,
+        )
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    book.save(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("schema", type=Path, help="Path to namhub.yaml")
-    parser.add_argument("-o", "--output", type=Path, help="File to write; default stdout")
+    parser.add_argument("-o", "--output", type=Path, help="Markdown file; default stdout")
+    parser.add_argument("--xlsx", type=Path, help="Also write the dictionary as a workbook")
     args = parser.parse_args()
 
-    page = render(SchemaView(str(args.schema)))
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(page, encoding="utf-8")
-    else:
-        print(page, end="")
+    view = SchemaView(str(args.schema))
+    if args.xlsx:
+        write_workbook(view, args.xlsx)
+    if args.output or not args.xlsx:
+        page = render(view)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(page, encoding="utf-8")
+        else:
+            print(page, end="")
 
 
 if __name__ == "__main__":
