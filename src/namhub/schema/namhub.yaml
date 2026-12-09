@@ -681,9 +681,18 @@ classes:
 
   PeakCallingMixin:
     mixin: true
-    description: Fields for chromatin accessibility outputs built from called peaks.
+    description: Fields for outputs built from called peaks, such as ATAC-seq or ChIP-seq peaks.
     slots:
       - peak_calling_software
+
+  ChIPSeqMixin:
+    mixin: true
+    description: Fields for ChIP-seq files at every level.
+    slots:
+      - chip_target
+    slot_usage:
+      chip_target:
+        required: true
 
   # -- Single-cell and single-nucleus RNA-seq --
 
@@ -832,6 +841,42 @@ classes:
         range: BulkATACSeqAssayEnum
       file_format:
         range: BulkATACSeqLevel3and4FileFormatEnum
+
+  # -- Bulk ChIP-seq --
+
+  BulkChIPSeqLevel1:
+    is_a: SequencingLevel1
+    mixins:
+      - ChIPSeqMixin
+    description: Raw FASTQ files from bulk ChIP-seq, including input controls.
+    slot_usage:
+      assay:
+        range: BulkChIPSeqAssayEnum
+
+  BulkChIPSeqLevel2:
+    is_a: SequencingLevel2
+    mixins:
+      - ChIPSeqMixin
+    description: Aligned reads from bulk ChIP-seq, including input controls.
+    slot_usage:
+      assay:
+        range: BulkChIPSeqAssayEnum
+      file_format:
+        range: AlignedReadsFileFormatEnum
+
+  BulkChIPSeqLevel3and4:
+    is_a: SequencingLevel3and4
+    mixins:
+      - ChIPSeqMixin
+      - PeakCallingMixin
+    description: >-
+      Peak calls, coverage tracks and differential binding results from bulk
+      ChIP-seq.
+    slot_usage:
+      assay:
+        range: BulkChIPSeqAssayEnum
+      file_format:
+        range: BulkChIPSeqLevel3and4FileFormatEnum
 
 # ── Slots ──────────────────────────────────────────────────────────────────────
 
@@ -1918,6 +1963,16 @@ slots:
     title: UMI Tag
     description: BAM tag holding the UMI (e.g. UB).
     range: string
+
+  chip_target:
+    title: ChIP Target
+    description: >-
+      What the antibody immunoprecipitated: a histone modification (H3K27ac,
+      H3K4me3) or a protein's gene symbol (BRD4, CTCF), or input for an input
+      control. A file made from several libraries lists each target.
+    multivalued: true
+    range: string
+    pattern: "\\S"
 
   peak_calling_software:
     title: Peak Calling Software

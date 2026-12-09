@@ -1098,6 +1098,13 @@ enums:
         title: "ATAC-seq"
         meaning: EFO:0007045
 
+  BulkChIPSeqAssayEnum:
+    description: Assay for bulk ChIP-seq file templates.
+    permissible_values:
+      chip_seq:
+        title: "ChIP-seq"
+        meaning: EFO:0002692
+
   SequencingLevel1FileFormatEnum:
     description: File formats of raw sequencing reads.
     permissible_values:
@@ -1174,6 +1181,34 @@ enums:
 
   BulkATACSeqLevel3and4FileFormatEnum:
     description: File formats of bulk ATAC-seq peak calls, coverage tracks and analysis results.
+    permissible_values:
+      bed:
+        meaning: EDAM:format_3003
+      bed_narrow_peak:
+        title: "bed narrowPeak"
+        meaning: EDAM:format_3613
+      bed_broad_peak:
+        title: "bed broadPeak"
+        meaning: EDAM:format_3614
+      bigwig:
+        meaning: EDAM:format_3006
+      bedgraph:
+        meaning: EDAM:format_3583
+      tsv:
+        meaning: EDAM:format_3475
+      csv:
+        meaning: EDAM:format_3752
+      txt:
+        broad_mappings:
+          - EDAM:format_1964
+      excel:
+        narrow_mappings:
+          - EDAM:format_3620
+      rds:
+        meaning: NCIT:C209895
+
+  BulkChIPSeqLevel3and4FileFormatEnum:
+    description: File formats of bulk ChIP-seq peak calls, coverage tracks and analysis results.
     permissible_values:
       bed:
         meaning: EDAM:format_3003
