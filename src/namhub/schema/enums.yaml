@@ -1429,6 +1429,19 @@ enums:
       not_reported:
         title: "Not reported"
 
+  StudyTypeEnum:
+    description: Whether a study's data are its own or assembled from other studies' data.
+    permissible_values:
+      primary_data:
+        title: "primary data"
+        description: Data the study generated.
+      training_dataset:
+        title: "training dataset"
+        description: >-
+          Data the TDC assembled from other studies' experiments and processed
+          for training models; each biospecimen names the public accession it
+          came from.
+
   LibraryLayoutEnum:
     description: Whether reads are paired-end or single-end.
     permissible_values:

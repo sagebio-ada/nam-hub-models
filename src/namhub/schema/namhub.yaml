@@ -96,6 +96,7 @@ classes:
     slots:
       - study_id
       - study_name
+      - study_type
       - study_leads
       - summary
       - institution
@@ -945,6 +946,13 @@ slots:
     title: Study Name
     description: Full display name of the study.
     range: string
+
+  study_type:
+    title: Study Type
+    description: >-
+      Whether the study's data are its own or a training dataset the TDC
+      assembled from other studies' data and processed.
+    range: StudyTypeEnum
 
   institution:
     title: Institution
