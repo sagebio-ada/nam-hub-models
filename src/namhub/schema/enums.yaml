@@ -950,6 +950,42 @@ enums:
       knee_joint:
         title: "knee joint"
         meaning: UBERON:0001485
+      lung:
+        title: "lung"
+        meaning: UBERON:0002048
+      blood:
+        title: "blood"
+        meaning: UBERON:0000178
+      bone_marrow:
+        title: "bone marrow"
+        meaning: UBERON:0002371
+      kidney:
+        title: "kidney"
+        meaning: UBERON:0002113
+      liver:
+        title: "liver"
+        meaning: UBERON:0002107
+      breast:
+        title: "breast"
+        meaning: UBERON:0000310
+      uterine_cervix:
+        title: "uterine cervix"
+        meaning: UBERON:0000002
+      prostate_gland:
+        title: "prostate gland"
+        meaning: UBERON:0002367
+      pancreas:
+        title: "pancreas"
+        meaning: UBERON:0001264
+      connective_tissue:
+        title: "connective tissue"
+        meaning: UBERON:0002384
+      adipose_tissue:
+        title: "adipose tissue"
+        meaning: UBERON:0001013
+      lymph_node:
+        title: "lymph node"
+        meaning: UBERON:0000029
       not_reported:
         title: "Not reported"
 

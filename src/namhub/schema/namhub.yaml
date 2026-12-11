@@ -486,10 +486,11 @@ classes:
       biospecimen_type:
         required: true
       tissue:
-        required: true
         description: >-
           Anatomic site the biospecimen was collected from or, for an in vitro
-          model, the tissue it models. Biospecimen Type says which.
+          model, the tissue it models: for a cell line, the tissue it originated
+          in. Biospecimen Type says which. Left empty for a model of no single
+          tissue, such as a pluripotent stem cell line.
       cell_line:
         description: >-
           Name of the cell line the biospecimen was grown from, when it has no
