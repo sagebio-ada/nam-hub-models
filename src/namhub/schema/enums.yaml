@@ -1387,6 +1387,8 @@ enums:
         meaning: EFO:0022396
       nebnext_ultra_ii_rna:
         title: "NEBNext Ultra II RNA"
+      nextflex_rapid_directional_rna_2:
+        title: "Nextflex Rapid Directional RNA 2.0"
       kapa:
         title: "KAPA"
         description: Roche KAPA library preparation kit, version not reported.
@@ -1493,6 +1495,8 @@ enums:
         meaning: insdc.gcf:GCF_000001635.20
       other:
         title: "Other"
+      not_reported:
+        title: "Not reported"
 
   MatrixTypeEnum:
     description: Type of values stored in a matrix.
