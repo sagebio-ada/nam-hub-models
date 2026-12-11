@@ -93,6 +93,9 @@ enums:
         title: "single-nucleus ATAC-seq"
       spatial_transcriptomics:
         title: "spatial transcriptomics"
+      tempo_seq:
+        title: "TempO-Seq"
+        description: Templated Oligo Sequencing (BioSpyder), probe-based targeted transcriptome sequencing from cell lysates.
       targeted_exome_sequencing:
         title: "targeted exome sequencing"
       whole_exome_sequencing:
@@ -1129,6 +1132,8 @@ enums:
       rna_seq:
         title: "RNA-seq"
         meaning: EFO:0008896
+      tempo_seq:
+        title: "TempO-Seq"
 
   BulkATACSeqAssayEnum:
     description: Assay for bulk ATAC-seq file templates.
@@ -1350,6 +1355,11 @@ enums:
         title: "10x Chromium Single Cell ATAC v1.1"
         broad_mappings:
           - EFO:0030007
+      tempo_seq_s1500_plus:
+        title: "TempO-Seq Human S1500+"
+        description: The S1500+ targeted transcriptome panel of about 3,000 genes.
+      tempo_seq_whole_transcriptome:
+        title: "TempO-Seq Human Whole Transcriptome"
       ten_x_visium_hd:
         title: "10x Visium HD Spatial Gene Expression"
       ten_x_gem_x_epi_multiome:
