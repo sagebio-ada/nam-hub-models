@@ -947,6 +947,9 @@ enums:
       femur:
         title: "femur"
         meaning: UBERON:0000981
+      knee_joint:
+        title: "knee joint"
+        meaning: UBERON:0001485
       not_reported:
         title: "Not reported"
 
@@ -1129,9 +1132,42 @@ enums:
         description: Tabix index of a fragments file.
         meaning: EDAM:format_3616
 
+  SpatialTranscriptomicsAssayEnum:
+    description: Assay for spatial transcriptomics file templates.
+    permissible_values:
+      spatial_transcriptomics:
+        title: "spatial transcriptomics"
+
+  SpatialTranscriptomicsLevel3and4FileFormatEnum:
+    description: >-
+      File formats of spatial transcriptomics outputs: count matrices, spot or
+      bin positions, scale factors, registered tissue images and viewer files.
+    permissible_values:
+      h5:
+        meaning: EDAM:format_3590
+      mtx:
+        meaning: EDAM:format_3916
+      tsv:
+        meaning: EDAM:format_3475
+      csv:
+        meaning: EDAM:format_3752
+      parquet:
+      json:
+        meaning: EDAM:format_3464
+      jpg:
+        meaning: EDAM:format_3579
+      png:
+        meaning: EDAM:format_3603
+      tif:
+        meaning: EDAM:format_3591
+      cloupe:
+
   SingleCellLevel3and4FileFormatEnum:
     description: File formats of single-cell matrices, peak calls and analysis objects.
     permissible_values:
+      tar:
+        title: "tar"
+        description: An archive of a pipeline's output folder, such as Cell Ranger's matrix files.
       h5ad:
         broad_mappings:
           - EDAM:format_3590
@@ -1213,6 +1249,9 @@ enums:
         title: "bulk nuclei"
       bulk_cells:
         title: "bulk cells"
+      tissue_section:
+        title: "tissue section"
+        description: RNA captured in place from a tissue section, as in sequencing-based spatial transcriptomics.
 
   LibraryPrepMethodEnum:
     description: Library preparation kit or method used.
@@ -1240,6 +1279,8 @@ enums:
         title: "10x Chromium Single Cell ATAC v1.1"
         broad_mappings:
           - EFO:0030007
+      ten_x_visium_hd:
+        title: "10x Visium HD Spatial Gene Expression"
       ten_x_gem_x_epi_multiome:
         title: "10x GEM-X Epi Multiome"
         broad_mappings:

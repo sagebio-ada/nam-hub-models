@@ -828,6 +828,36 @@ classes:
       file_format:
         range: AlignedReadsFileFormatEnum
 
+  # -- Spatial transcriptomics --
+
+  SpatialTranscriptomicsLevel1:
+    is_a: SequencingLevel1
+    description: Raw FASTQ files from sequencing-based spatial transcriptomics, such as Visium.
+    slot_usage:
+      assay:
+        range: SpatialTranscriptomicsAssayEnum
+
+  SpatialTranscriptomicsLevel2:
+    is_a: SequencingLevel2
+    description: Aligned reads from sequencing-based spatial transcriptomics.
+    slot_usage:
+      assay:
+        range: SpatialTranscriptomicsAssayEnum
+      file_format:
+        range: AlignedReadsFileFormatEnum
+
+  SpatialTranscriptomicsLevel3and4:
+    is_a: SequencingLevel3and4
+    description: >-
+      Spot or bin count matrices, their spatial coordinates and the tissue
+      images they are registered to, and analysis objects, from
+      sequencing-based spatial transcriptomics.
+    slot_usage:
+      assay:
+        range: SpatialTranscriptomicsAssayEnum
+      file_format:
+        range: SpatialTranscriptomicsLevel3and4FileFormatEnum
+
   BulkATACSeqLevel3and4:
     is_a: SequencingLevel3and4
     mixins:
