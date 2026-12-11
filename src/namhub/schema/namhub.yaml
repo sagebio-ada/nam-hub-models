@@ -662,6 +662,18 @@ classes:
       - workflow_link
       - parent_file_id
     slot_usage:
+      sequencing_platform:
+        required: true
+        multivalued: true
+        description: >-
+          Sequencing instrument(s) of the libraries the file was made from; a
+          file pooling libraries run on several instruments lists each.
+      library_layout:
+        required: true
+        multivalued: true
+        description: >-
+          Layout(s) of the libraries the file was made from; a file pooling
+          paired-end and single-end libraries lists both.
       genomic_reference:
         required: true
       workflow_name:
