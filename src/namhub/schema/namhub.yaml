@@ -501,7 +501,9 @@ classes:
     description: >-
       One row per exposure of a biospecimen: a growth factor, cytokine, small
       molecule, genetic perturbation or co-culture applied to it, in the order
-      applied. A biospecimen exposed to TGFB3 and then BMP4 has two rows.
+      applied. A biospecimen exposed to TGFB3 and then BMP4 has two rows. A
+      vehicle control has a row naming its vehicle; a biospecimen with nothing
+      applied has none.
     unique_keys:
       exposure_key:
         unique_key_slots:
@@ -514,6 +516,7 @@ classes:
       - exposure_order
       - exposure_agent
       - exposure_type
+      - exposure_role
       - exposure_dose
       - exposure_dose_unit
       - exposure_start
@@ -573,13 +576,14 @@ classes:
         multivalued: true
       exposure_agent:
         multivalued: true
+        description: >-
+          Agents applied to the file's biospecimens, from their Exposure
+          records, including the vehicle of a vehicle control. Role, order, dose
+          and timing stay on the Exposure records.
       batch_id:
         multivalued: true
       biological_replicate:
         multivalued: true
-        description: >-
-          Agents applied to the file's biospecimens, from their Exposure
-          records. Order, dose and timing stay on the Exposure records.
       study_id:
         required: true
       filename:
@@ -1872,6 +1876,14 @@ slots:
     title: Exposure Type
     description: Kind of exposure.
     range: ExposureTypeEnum
+
+  exposure_role:
+    title: Exposure Role
+    description: >-
+      What the exposure is for in the study's design. Left empty when it is none
+      of these, such as a growth factor that differentiates the culture, or when
+      the source does not say.
+    range: ExposureRoleEnum
 
   exposure_dose:
     title: Exposure Dose

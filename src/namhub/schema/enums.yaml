@@ -1587,6 +1587,24 @@ enums:
       other:
         title: "other"
 
+  ExposureRoleEnum:
+    description: What an exposure is for in a study's design.
+    permissible_values:
+      test_agent:
+        title: "test agent"
+        description: An agent whose effect the study measures.
+      vehicle:
+        title: "vehicle"
+        description: >-
+          The solvent or carrier of a test agent, applied without the agent as a
+          control, such as DMSO. A biospecimen given the agent has no row for
+          the vehicle it came in.
+      positive_control:
+        title: "positive control"
+        description: >-
+          An agent with a known effect, applied to show that the assay detects
+          it.
+
   DoseUnitEnum:
     description: Units of dose or concentration.
     permissible_values:
