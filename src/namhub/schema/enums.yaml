@@ -977,6 +977,12 @@ enums:
       uterine_cervix:
         title: "uterine cervix"
         meaning: UBERON:0000002
+      amnion:
+        title: "amnion"
+        meaning: UBERON:0000305
+      decidua:
+        title: "decidua"
+        meaning: UBERON:0002450
       prostate_gland:
         title: "prostate gland"
         meaning: UBERON:0002367
