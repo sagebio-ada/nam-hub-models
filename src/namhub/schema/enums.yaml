@@ -962,6 +962,9 @@ enums:
       bone_marrow:
         title: "bone marrow"
         meaning: UBERON:0002371
+      heart:
+        title: "heart"
+        meaning: UBERON:0000948
       kidney:
         title: "kidney"
         meaning: UBERON:0002113
@@ -1536,6 +1539,9 @@ enums:
       engineered_tissue:
         title: "engineered tissue or microphysiological system"
         description: Bioengineered tissue constructs, organs-on-chips and other microphysiological systems.
+      blank:
+        title: "blank"
+        description: A well or tube with no cells, processed and sequenced as a technical control.
       other:
         title: "Other"
 

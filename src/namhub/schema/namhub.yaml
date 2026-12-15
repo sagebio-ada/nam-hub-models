@@ -1,6 +1,6 @@
 id: https://namhub.synapse.org/portal_schemas
 name: namhub
-version: 4.1.0
+version: 5.0.0
 description: >-
   NAMHub portal data schemas — backend Synapse tables and the Landscape data
   collection form. Portal tables are backed by Synapse project syn74360399.
@@ -379,8 +379,7 @@ classes:
       model_name:
         required: true
       individual_id:
-        required: true
-        description: Individual ID of the donor whose cells the model was grown from.
+        description: Individual ID of the donor whose cells the model was grown from, where known.
       model_type:
         required: true
       culture_condition:
@@ -448,8 +447,9 @@ classes:
     description: >-
       One row per biospecimen (sample) collected from an individual or derived
       from one, including cell lines, differentiated cells, organoids and
-      engineered tissues. Files reference the biospecimens they were generated
-      from by Biospecimen ID.
+      engineered tissues, or a blank run beside them as a technical control.
+      Files reference the biospecimens they were generated from by Biospecimen
+      ID.
     unique_keys:
       biospecimen_key:
         unique_key_slots:
@@ -483,7 +483,7 @@ classes:
       biospecimen_id:
         required: true
       individual_id:
-        required: true
+        description: Individual ID of the donor the biospecimen came from, where known.
       biospecimen_type:
         required: true
       tissue:
