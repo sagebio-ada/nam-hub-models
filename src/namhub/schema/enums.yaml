@@ -93,6 +93,9 @@ enums:
         title: "single-nucleus ATAC-seq"
       spatial_transcriptomics:
         title: "spatial transcriptomics"
+      tempo_seq:
+        title: "TempO-Seq"
+        description: Templated Oligo Sequencing (BioSpyder), probe-based targeted transcriptome sequencing from cell lysates.
       targeted_exome_sequencing:
         title: "targeted exome sequencing"
       whole_exome_sequencing:
@@ -947,6 +950,54 @@ enums:
       femur:
         title: "femur"
         meaning: UBERON:0000981
+      knee_joint:
+        title: "knee joint"
+        meaning: UBERON:0001485
+      lung:
+        title: "lung"
+        meaning: UBERON:0002048
+      blood:
+        title: "blood"
+        meaning: UBERON:0000178
+      bone_marrow:
+        title: "bone marrow"
+        meaning: UBERON:0002371
+      heart:
+        title: "heart"
+        meaning: UBERON:0000948
+      kidney:
+        title: "kidney"
+        meaning: UBERON:0002113
+      liver:
+        title: "liver"
+        meaning: UBERON:0002107
+      breast:
+        title: "breast"
+        meaning: UBERON:0000310
+      uterine_cervix:
+        title: "uterine cervix"
+        meaning: UBERON:0000002
+      amnion:
+        title: "amnion"
+        meaning: UBERON:0000305
+      decidua:
+        title: "decidua"
+        meaning: UBERON:0002450
+      prostate_gland:
+        title: "prostate gland"
+        meaning: UBERON:0002367
+      pancreas:
+        title: "pancreas"
+        meaning: UBERON:0001264
+      connective_tissue:
+        title: "connective tissue"
+        meaning: UBERON:0002384
+      adipose_tissue:
+        title: "adipose tissue"
+        meaning: UBERON:0001013
+      lymph_node:
+        title: "lymph node"
+        meaning: UBERON:0000029
       not_reported:
         title: "Not reported"
 
@@ -1090,6 +1141,8 @@ enums:
       rna_seq:
         title: "RNA-seq"
         meaning: EFO:0008896
+      tempo_seq:
+        title: "TempO-Seq"
 
   BulkATACSeqAssayEnum:
     description: Assay for bulk ATAC-seq file templates.
@@ -1097,6 +1150,13 @@ enums:
       atac_seq:
         title: "ATAC-seq"
         meaning: EFO:0007045
+
+  BulkChIPSeqAssayEnum:
+    description: Assay for bulk ChIP-seq file templates.
+    permissible_values:
+      chip_seq:
+        title: "ChIP-seq"
+        meaning: EFO:0002692
 
   SequencingLevel1FileFormatEnum:
     description: File formats of raw sequencing reads.
@@ -1129,9 +1189,42 @@ enums:
         description: Tabix index of a fragments file.
         meaning: EDAM:format_3616
 
+  SpatialTranscriptomicsAssayEnum:
+    description: Assay for spatial transcriptomics file templates.
+    permissible_values:
+      spatial_transcriptomics:
+        title: "spatial transcriptomics"
+
+  SpatialTranscriptomicsLevel3and4FileFormatEnum:
+    description: >-
+      File formats of spatial transcriptomics outputs: count matrices, spot or
+      bin positions, scale factors, registered tissue images and viewer files.
+    permissible_values:
+      h5:
+        meaning: EDAM:format_3590
+      mtx:
+        meaning: EDAM:format_3916
+      tsv:
+        meaning: EDAM:format_3475
+      csv:
+        meaning: EDAM:format_3752
+      parquet:
+      json:
+        meaning: EDAM:format_3464
+      jpg:
+        meaning: EDAM:format_3579
+      png:
+        meaning: EDAM:format_3603
+      tif:
+        meaning: EDAM:format_3591
+      cloupe:
+
   SingleCellLevel3and4FileFormatEnum:
     description: File formats of single-cell matrices, peak calls and analysis objects.
     permissible_values:
+      tar:
+        title: "tar"
+        description: An archive of a pipeline's output folder, such as Cell Ranger's matrix files.
       h5ad:
         broad_mappings:
           - EDAM:format_3590
@@ -1200,6 +1293,34 @@ enums:
       rds:
         meaning: NCIT:C209895
 
+  BulkChIPSeqLevel3and4FileFormatEnum:
+    description: File formats of bulk ChIP-seq peak calls, coverage tracks and analysis results.
+    permissible_values:
+      bed:
+        meaning: EDAM:format_3003
+      bed_narrow_peak:
+        title: "bed narrowPeak"
+        meaning: EDAM:format_3613
+      bed_broad_peak:
+        title: "bed broadPeak"
+        meaning: EDAM:format_3614
+      bigwig:
+        meaning: EDAM:format_3006
+      bedgraph:
+        meaning: EDAM:format_3583
+      tsv:
+        meaning: EDAM:format_3475
+      csv:
+        meaning: EDAM:format_3752
+      txt:
+        broad_mappings:
+          - EDAM:format_1964
+      excel:
+        narrow_mappings:
+          - EDAM:format_3620
+      rds:
+        meaning: NCIT:C209895
+
   NucleicAcidSourceEnum:
     description: Source and type of nucleic acid used to construct the sequencing library.
     permissible_values:
@@ -1213,6 +1334,9 @@ enums:
         title: "bulk nuclei"
       bulk_cells:
         title: "bulk cells"
+      tissue_section:
+        title: "tissue section"
+        description: RNA captured in place from a tissue section, as in sequencing-based spatial transcriptomics.
 
   LibraryPrepMethodEnum:
     description: Library preparation kit or method used.
@@ -1240,6 +1364,13 @@ enums:
         title: "10x Chromium Single Cell ATAC v1.1"
         broad_mappings:
           - EFO:0030007
+      tempo_seq_s1500_plus:
+        title: "TempO-Seq Human S1500+"
+        description: The S1500+ targeted transcriptome panel of about 3,000 genes.
+      tempo_seq_whole_transcriptome:
+        title: "TempO-Seq Human Whole Transcriptome"
+      ten_x_visium_hd:
+        title: "10x Visium HD Spatial Gene Expression"
       ten_x_gem_x_epi_multiome:
         title: "10x GEM-X Epi Multiome"
         broad_mappings:
@@ -1265,6 +1396,8 @@ enums:
         meaning: EFO:0022396
       nebnext_ultra_ii_rna:
         title: "NEBNext Ultra II RNA"
+      nextflex_rapid_directional_rna_2:
+        title: "Nextflex Rapid Directional RNA 2.0"
       kapa:
         title: "KAPA"
         description: Roche KAPA library preparation kit, version not reported.
@@ -1299,8 +1432,36 @@ enums:
       illumina_hiseq_4000:
         title: "Illumina HiSeq 4000"
         meaning: EFO:0008563
+      illumina_hiseq_2500:
+        title: "Illumina HiSeq 2500"
+        meaning: EFO:0008565
+      illumina_hiseq_2000:
+        title: "Illumina HiSeq 2000"
+        meaning: EFO:0004203
+      illumina_genome_analyzer_iix:
+        title: "Illumina Genome Analyzer IIx"
+        meaning: EFO:0004202
+      illumina_genome_analyzer_ii:
+        title: "Illumina Genome Analyzer II"
+        meaning: EFO:0004201
+      illumina_genome_analyzer:
+        title: "Illumina Genome Analyzer"
+        meaning: EFO:0004200
       not_reported:
         title: "Not reported"
+
+  StudyTypeEnum:
+    description: Whether a study's data are its own or assembled from other studies' data.
+    permissible_values:
+      primary_data:
+        title: "primary data"
+        description: Data the study generated.
+      training_dataset:
+        title: "training dataset"
+        description: >-
+          Data the TDC assembled from other studies' experiments and processed
+          for training models; each biospecimen names the public accession it
+          came from.
 
   LibraryLayoutEnum:
     description: Whether reads are paired-end or single-end.
@@ -1343,6 +1504,8 @@ enums:
         meaning: insdc.gcf:GCF_000001635.20
       other:
         title: "Other"
+      not_reported:
+        title: "Not reported"
 
   MatrixTypeEnum:
     description: Type of values stored in a matrix.
@@ -1382,6 +1545,9 @@ enums:
       engineered_tissue:
         title: "engineered tissue or microphysiological system"
         description: Bioengineered tissue constructs, organs-on-chips and other microphysiological systems.
+      blank:
+        title: "blank"
+        description: A well or tube with no cells, processed and sequenced as a technical control.
       other:
         title: "Other"
 
@@ -1432,6 +1598,24 @@ enums:
         title: "co-culture"
       other:
         title: "other"
+
+  ExposureRoleEnum:
+    description: What an exposure is for in a study's design.
+    permissible_values:
+      test_agent:
+        title: "test agent"
+        description: An agent whose effect the study measures.
+      vehicle:
+        title: "vehicle"
+        description: >-
+          The solvent or carrier of a test agent, applied without the agent as a
+          control, such as DMSO. A biospecimen given the agent has no row for
+          the vehicle it came in.
+      positive_control:
+        title: "positive control"
+        description: >-
+          An agent with a known effect, applied to show that the assay detects
+          it.
 
   DoseUnitEnum:
     description: Units of dose or concentration.
