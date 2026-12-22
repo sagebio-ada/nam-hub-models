@@ -10,6 +10,7 @@ prefixes:
   DUO: http://purl.obolibrary.org/obo/DUO_
   EDAM: http://identifiers.org/edam/
   EFO: http://identifiers.org/efo/
+  GENEPIO: http://purl.obolibrary.org/obo/GENEPIO_
   MONDO: http://purl.obolibrary.org/obo/MONDO_
   NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
   NCIT: http://purl.obolibrary.org/obo/NCIT_
@@ -1098,6 +1099,13 @@ enums:
         title: "ATAC-seq"
         meaning: EFO:0007045
 
+  BulkChIPSeqAssayEnum:
+    description: Assay for bulk ChIP-seq file templates.
+    permissible_values:
+      chip_seq:
+        title: "ChIP-seq"
+        meaning: EFO:0002692
+
   SequencingLevel1FileFormatEnum:
     description: File formats of raw sequencing reads.
     permissible_values:
@@ -1174,6 +1182,34 @@ enums:
 
   BulkATACSeqLevel3and4FileFormatEnum:
     description: File formats of bulk ATAC-seq peak calls, coverage tracks and analysis results.
+    permissible_values:
+      bed:
+        meaning: EDAM:format_3003
+      bed_narrow_peak:
+        title: "bed narrowPeak"
+        meaning: EDAM:format_3613
+      bed_broad_peak:
+        title: "bed broadPeak"
+        meaning: EDAM:format_3614
+      bigwig:
+        meaning: EDAM:format_3006
+      bedgraph:
+        meaning: EDAM:format_3583
+      tsv:
+        meaning: EDAM:format_3475
+      csv:
+        meaning: EDAM:format_3752
+      txt:
+        broad_mappings:
+          - EDAM:format_1964
+      excel:
+        narrow_mappings:
+          - EDAM:format_3620
+      rds:
+        meaning: NCIT:C209895
+
+  BulkChIPSeqLevel3and4FileFormatEnum:
+    description: File formats of bulk ChIP-seq peak calls, coverage tracks and analysis results.
     permissible_values:
       bed:
         meaning: EDAM:format_3003
@@ -1293,12 +1329,33 @@ enums:
       illumina_nextseq_2000:
         title: "Illumina NextSeq 2000"
         meaning: EFO:0010963
+      illumina_nextseq_550:
+        title: "Illumina NextSeq 550"
+        meaning: EFO:0008566
       illumina_nextseq_500:
         title: "Illumina NextSeq 500"
         meaning: EFO:0009173
       illumina_hiseq_4000:
         title: "Illumina HiSeq 4000"
         meaning: EFO:0008563
+      illumina_hiseq_2500:
+        title: "Illumina HiSeq 2500"
+        meaning: EFO:0008565
+      illumina_hiseq_2000:
+        title: "Illumina HiSeq 2000"
+        meaning: EFO:0004203
+      illumina_genome_analyzer_iix:
+        title: "Illumina Genome Analyzer IIx"
+        meaning: EFO:0004202
+      illumina_genome_analyzer_ii:
+        title: "Illumina Genome Analyzer II"
+        meaning: EFO:0004201
+      illumina_genome_analyzer:
+        title: "Illumina Genome Analyzer"
+        meaning: EFO:0004200
+      ion_torrent_proton:
+        title: "Ion Torrent Proton"
+        meaning: GENEPIO:0100137
       not_reported:
         title: "Not reported"
 
@@ -1343,6 +1400,22 @@ enums:
         meaning: insdc.gcf:GCF_000001635.20
       other:
         title: "Other"
+
+  FileContentEnum:
+    description: What the intervals or signal in a processed ATAC-seq or ChIP-seq file represent.
+    permissible_values:
+      peaks:
+        title: "peaks"
+        description: Regions called as enriched or accessible.
+      normalized_signal:
+        title: "normalized signal"
+        description: Read coverage scaled for depth or to a fixed range, e.g. reads per 20 million, min-max normalized.
+      binary_binding:
+        title: "binary binding"
+        description: 1 inside a ChIP-seq peak and 0 elsewhere.
+      fold_change_signal:
+        title: "fold-change signal"
+        description: ChIP-seq enrichment over background at each position.
 
   MatrixTypeEnum:
     description: Type of values stored in a matrix.
