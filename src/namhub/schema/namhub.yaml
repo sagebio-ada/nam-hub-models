@@ -1,6 +1,6 @@
 id: https://namhub.synapse.org/portal_schemas
 name: namhub
-version: 4.1.0
+version: 4.3.0
 description: >-
   NAMHub portal data schemas — backend Synapse tables and the Landscape data
   collection form. Portal tables are backed by Synapse project syn74360399.
@@ -681,9 +681,32 @@ classes:
 
   PeakCallingMixin:
     mixin: true
-    description: Fields for chromatin accessibility outputs built from called peaks.
+    description: Fields for outputs built from called peaks, such as ATAC-seq or ChIP-seq peaks.
     slots:
       - peak_calling_software
+
+  BulkPeakAssayMixin:
+    mixin: true
+    description: >-
+      Fields for processed bulk ATAC-seq and ChIP-seq files, which can pool
+      libraries from several experiments.
+    slots:
+      - file_content
+      - sequencing_platform
+      - library_layout
+    slot_usage:
+      sequencing_platform:
+        required: true
+        multivalued: true
+        description: >-
+          Sequencing instrument(s) of the libraries the file was made from; a
+          file pooling libraries run on several instruments lists each.
+      library_layout:
+        required: true
+        multivalued: true
+        description: >-
+          Layout(s) of the libraries the file was made from; a file pooling
+          paired-end and single-end libraries lists both.
 
   # -- Single-cell and single-nucleus RNA-seq --
 
@@ -823,6 +846,7 @@ classes:
   BulkATACSeqLevel3and4:
     is_a: SequencingLevel3and4
     mixins:
+      - BulkPeakAssayMixin
       - PeakCallingMixin
     description: >-
       Peak calls, coverage tracks, count matrices and differential
@@ -832,6 +856,27 @@ classes:
         range: BulkATACSeqAssayEnum
       file_format:
         range: BulkATACSeqLevel3and4FileFormatEnum
+
+  # -- Bulk ChIP-seq --
+
+  BulkChIPSeqLevel3and4:
+    is_a: SequencingLevel3and4
+    mixins:
+      - BulkPeakAssayMixin
+      - PeakCallingMixin
+    description: >-
+      Peak calls, coverage tracks and differential binding results from bulk
+      ChIP-seq.
+    slots:
+      - chip_target
+      - antibody
+    slot_usage:
+      assay:
+        range: BulkChIPSeqAssayEnum
+      file_format:
+        range: BulkChIPSeqLevel3and4FileFormatEnum
+      chip_target:
+        required: true
 
 # ── Slots ──────────────────────────────────────────────────────────────────────
 
@@ -1918,6 +1963,34 @@ slots:
     title: UMI Tag
     description: BAM tag holding the UMI (e.g. UB).
     range: string
+
+  chip_target:
+    title: ChIP Target
+    description: >-
+      What the antibody immunoprecipitated: a histone modification (H3K27ac,
+      H3K4me3) or a protein's gene symbol (BRD4, CTCF), or input for an input
+      control. A file made from several libraries lists each target.
+    multivalued: true
+    range: string
+    pattern: "\\S"
+
+  antibody:
+    title: Antibody
+    description: >-
+      Vendor, catalog number and lot of the antibody used, e.g. "Santa Cruz
+      sc-365042, lot J1724". Leave empty for an input control. A file made from
+      several libraries lists each antibody.
+    multivalued: true
+    range: string
+    pattern: "\\S"
+
+  file_content:
+    title: File Content
+    description: >-
+      What the file's intervals or signal represent, which its assay and format
+      do not say. Leave empty for matrices, analysis objects and differential
+      results.
+    range: FileContentEnum
 
   peak_calling_software:
     title: Peak Calling Software
