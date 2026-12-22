@@ -947,6 +947,306 @@ enums:
       femur:
         title: "femur"
         meaning: UBERON:0000981
+      abdominal_lymph_node:
+        title: "abdominal lymph node"
+        meaning: UBERON:0002507
+      adipose_tissue:
+        title: "adipose tissue"
+        meaning: UBERON:0001013
+      adrenal_gland:
+        title: "adrenal gland"
+        meaning: UBERON:0002369
+      alveolus:
+        title: "alveolus"
+        meaning: UBERON:0003215
+      aorta:
+        title: "aorta"
+        meaning: UBERON:0000947
+      artery:
+        title: "artery"
+        meaning: UBERON:0001637
+      axillary_lymph_node:
+        title: "axillary lymph node"
+        meaning: UBERON:0001097
+      bile_duct:
+        title: "bile duct"
+        meaning: UBERON:0002394
+      blood:
+        title: "blood"
+        meaning: UBERON:0000178
+      blood_vessel:
+        title: "blood vessel"
+        meaning: UBERON:0001981
+      bone:
+        title: "bone"
+        meaning: UBERON:0001474
+      bone_marrow:
+        title: "bone marrow"
+        meaning: UBERON:0002371
+      brain:
+        title: "brain"
+        meaning: UBERON:0000955
+      breast:
+        title: "breast"
+        meaning: UBERON:0000310
+      cardia_of_stomach:
+        title: "cardia of stomach"
+        meaning: UBERON:0001162
+      cervix_uteri:
+        title: "cervix uteri"
+        meaning: UBERON:0000002
+      choroid:
+        title: "choroid"
+        meaning: UBERON:0001776
+      connective_and_soft_tissue:
+        title: "connective and soft tissue"
+        meaning: NCIT:C12964
+      cornea:
+        title: "cornea"
+        meaning: UBERON:0000964
+      ear:
+        title: "ear"
+        meaning: UBERON:0001690
+      embryo:
+        title: "embryo"
+        meaning: UBERON:0000922
+      embryonic_heart:
+        title: "embryonic heart"
+        meaning: NCIT:C34153
+      endocervix:
+        title: "endocervix"
+        meaning: UBERON:0000458
+      endometrium:
+        title: "endometrium"
+        meaning: UBERON:0001295
+      endothelium:
+        title: "endothelium"
+        meaning: UBERON:0001986
+      epithelium:
+        title: "epithelium"
+        meaning: UBERON:0000483
+      esophagus:
+        title: "esophagus"
+        meaning: UBERON:0001043
+      eye:
+        title: "eye"
+        meaning: UBERON:0000970
+      fallopian_tube:
+        title: "fallopian tube"
+        meaning: UBERON:0003889
+      foreskin:
+        title: "foreskin"
+        meaning: UBERON:0001332
+      frontal_lobe:
+        title: "frontal lobe"
+        meaning: UBERON:0016525
+      gastroesophageal_junction:
+        title: "gastroesophageal junction"
+        meaning: UBERON:0004550
+      gastrointestinal_tract:
+        title: "gastrointestinal tract"
+        meaning: UBERON:0005409
+      genitourinary_system:
+        title: "genitourinary system"
+        meaning: UBERON:0004122
+      gonad:
+        title: "gonad"
+        meaning: UBERON:0000991
+      hair_follicle:
+        title: "hair follicle"
+        meaning: UBERON:0002073
+      head_and_neck:
+        title: "head and neck"
+        meaning: UBERON:0007811
+      heart:
+        title: "heart"
+        meaning: UBERON:0000948
+      heart_muscle:
+        title: "heart muscle"
+        meaning: UBERON:0002349
+      hematopoietic_system:
+        title: "hematopoietic system"
+        meaning: UBERON:0002390
+      hippocampus:
+        title: "hippocampus"
+        meaning: UBERON:0001954
+      inguinal_lymph_node:
+        title: "inguinal lymph node"
+        meaning: UBERON:0001542
+      intestine:
+        title: "intestine"
+        meaning: UBERON:0000160
+      joint:
+        title: "joint"
+        meaning: UBERON:0000982
+      kidney:
+        title: "kidney"
+        meaning: UBERON:0002113
+      larynx:
+        title: "larynx"
+        meaning: UBERON:0001737
+      ligament:
+        title: "ligament"
+        meaning: UBERON:0000211
+      liver:
+        title: "liver"
+        meaning: UBERON:0002107
+      lung:
+        title: "lung"
+        meaning: UBERON:0002048
+      lymph_node:
+        title: "lymph node"
+        meaning: UBERON:0000029
+      lymphatic_system:
+        title: "lymphatic system"
+        meaning: UBERON:0002465
+      lymphoid_tissue:
+        title: "lymphoid tissue"
+        meaning: UBERON:0001744
+      main_bronchus:
+        title: "main bronchus"
+        meaning: UBERON:0002182
+      mammary_gland:
+        title: "mammary gland"
+        meaning: UBERON:0001911
+      meninges:
+        title: "meninges"
+        meaning: UBERON:0010743
+      mesenchyme:
+        title: "mesenchyme"
+        meaning: UBERON:0003104
+      mucosa:
+        title: "mucosa"
+        meaning: UBERON:0000344
+      muscle_tissue:
+        title: "muscle tissue"
+        meaning: UBERON:0002385
+      nasal_cavity:
+        title: "nasal cavity"
+        meaning: UBERON:0001707
+      nervous_system:
+        title: "nervous system"
+        meaning: UBERON:0001016
+      olfactory_mucosa:
+        title: "olfactory mucosa"
+        meaning: UBERON:0005386
+      omentum:
+        title: "omentum"
+        meaning: UBERON:0003688
+      oral_cavity:
+        title: "oral cavity"
+        meaning: UBERON:0000167
+      oral_mucosa:
+        title: "oral mucosa"
+        meaning: UBERON:0003729
+      ovary:
+        title: "ovary"
+        meaning: UBERON:0000992
+      pancreas:
+        title: "pancreas"
+        meaning: UBERON:0001264
+      pelvic_lymph_node:
+        title: "pelvic lymph node"
+        meaning: UBERON:0015876
+      periodontal_ligament:
+        title: "periodontal ligament"
+        meaning: UBERON:0008266
+      peripheral_nervous_system:
+        title: "peripheral nervous system"
+        meaning: UBERON:0000010
+      peritoneum:
+        title: "peritoneum"
+        meaning: UBERON:0002358
+      pharynx:
+        title: "pharynx"
+        meaning: UBERON:0006562
+      pituitary_gland:
+        title: "pituitary gland"
+        meaning: UBERON:0000007
+      placenta:
+        title: "placenta"
+        meaning: UBERON:0001987
+      pleura:
+        title: "pleura"
+        meaning: UBERON:0000977
+      prostate_gland:
+        title: "prostate gland"
+        meaning: UBERON:0002367
+      reproductive_system:
+        title: "reproductive system"
+        meaning: UBERON:0000990
+      respiratory_system:
+        title: "respiratory system"
+        meaning: UBERON:0001004
+      salivary_gland:
+        title: "salivary gland"
+        meaning: UBERON:0001044
+      sclera:
+        title: "sclera"
+        meaning: UBERON:0001773
+      sinonasal_tract:
+        title: "sinonasal tract"
+        meaning: NCIT:C54292
+      skin:
+        title: "skin"
+        meaning: UBERON:0000014
+      small_intestine:
+        title: "small intestine"
+        meaning: UBERON:0002108
+      spinal_cord:
+        title: "spinal cord"
+        meaning: UBERON:0002240
+      spleen:
+        title: "spleen"
+        meaning: UBERON:0002106
+      synovial_membrane:
+        title: "synovial membrane"
+        meaning: UBERON:0002018
+      tendon:
+        title: "tendon"
+        meaning: UBERON:0000043
+      testis:
+        title: "testis"
+        meaning: UBERON:0000473
+      thoracic_lymph_node:
+        title: "thoracic lymph node"
+        meaning: UBERON:0007644
+      thymus:
+        title: "thymus"
+        meaning: UBERON:0002370
+      thyroid_gland:
+        title: "thyroid gland"
+        meaning: UBERON:0002046
+      tongue:
+        title: "tongue"
+        meaning: UBERON:0001723
+      tonsil:
+        title: "tonsil"
+        meaning: UBERON:0002372
+      trachea:
+        title: "trachea"
+        meaning: UBERON:0003126
+      umbilical_cord:
+        title: "umbilical cord"
+        meaning: UBERON:0002331
+      urinary_bladder:
+        title: "urinary bladder"
+        meaning: UBERON:0001255
+      uterus:
+        title: "uterus"
+        meaning: UBERON:0000995
+      vagina:
+        title: "vagina"
+        meaning: UBERON:0000996
+      vascular_endothelium:
+        title: "vascular endothelium"
+        meaning: UBERON:0004638
+      vein:
+        title: "vein"
+        meaning: UBERON:0001638
+      vertebra:
+        title: "vertebra"
+        meaning: UBERON:0002412
       not_reported:
         title: "Not reported"
 
@@ -1299,6 +1599,74 @@ enums:
       illumina_hiseq_4000:
         title: "Illumina HiSeq 4000"
         meaning: EFO:0008563
+      illumina_miseq:
+        title: "Illumina MiSeq"
+        meaning: EFO:0004205
+      illumina_miniseq:
+        title: "Illumina MiniSeq"
+        meaning: EFO:0008636
+      illumina_iseq_100:
+        title: "Illumina iSeq 100"
+        meaning: EFO:0008635
+      illumina_nextseq_550:
+        title: "Illumina NextSeq 550"
+        meaning: EFO:0008566
+      illumina_nextseq_1000:
+        title: "Illumina NextSeq 1000"
+        meaning: EFO:0010962
+      illumina_hiseq_2000:
+        title: "Illumina HiSeq 2000"
+        meaning: EFO:0004203
+      illumina_hiseq_2500:
+        title: "Illumina HiSeq 2500"
+        meaning: EFO:0008565
+      illumina_hiseq_3000:
+        title: "Illumina HiSeq 3000"
+        meaning: EFO:0008564
+      illumina_hiseq_x:
+        title: "Illumina HiSeq X"
+        meaning: EFO:0008567
+      mgi_dnbseq_t7:
+        title: "MGI DNBSEQ-T7"
+        meaning: EFO:0920057
+      mgi_dnbseq_g400:
+        title: "MGI DNBSEQ-G400"
+      bgi_mgiseq_2000:
+        title: "BGI MGISEQ-2000"
+        meaning: EFO:0700018
+      bgiseq_500:
+        title: "BGISEQ-500"
+      ion_torrent_s5:
+        title: "Ion Torrent S5"
+      ion_torrent_proton:
+        title: "Ion Torrent Proton"
+      pacbio_sequel_system:
+        title: "PacBio Sequel system"
+        meaning: EFO:0008630
+      pacbio_sequel_ii_system:
+        title: "PacBio Sequel II system"
+        meaning: EFO:0700015
+      pacbio_rs_ii:
+        title: "PacBio RS II"
+        meaning: EFO:0008631
+      pacbio_revio:
+        title: "PacBio Revio"
+        meaning: EFO:0920006
+      ont_minion:
+        title: "ONT MinION"
+        meaning: EFO:0008632
+      ont_gridion_x5:
+        title: "ONT GridION X5"
+        meaning: EFO:0008633
+      ont_promethion:
+        title: "ONT PromethION"
+        meaning: EFO:0008634
+      ultima_ug100:
+        title: "Ultima UG100"
+        meaning: EFO:0920005
+      element_aviti:
+        title: "Element Aviti"
+        meaning: EFO:0920008
       not_reported:
         title: "Not reported"
 
@@ -1325,6 +1693,9 @@ enums:
         title: "I1"
       i2:
         title: "I2"
+      r1_and_r2:
+        title: "R1&R2"
+        description: Both reads of a pair in one file, such as an SRA run file or an interleaved FASTQ.
 
   GenomicReferenceEnum:
     description: Reference genome assembly reads were aligned to.
@@ -1386,7 +1757,7 @@ enums:
         title: "Other"
 
   CellTypeEnum:
-    description: Cell types, mapped to the Cell Ontology.
+    description: Cell types, mapped to the Cell Ontology (EFO where CL has no term).
     permissible_values:
       chondrocyte:
         title: "chondrocyte"
@@ -1397,6 +1768,79 @@ enums:
       embryonic_stem_cell:
         title: "embryonic stem cell"
         meaning: CL:0002322
+      induced_pluripotent_stem_cell:
+        title: "induced pluripotent stem cell"
+        meaning: EFO:0004905
+      mesenchymal_stem_cell:
+        title: "mesenchymal stem cell"
+        meaning: CL:0000134
+      fibroblast:
+        title: "fibroblast"
+        meaning: CL:0000057
+      synovial_fibroblast:
+        title: "synovial fibroblast"
+        meaning: CL:0002301
+      tendon_cell:
+        title: "tendon cell"
+        meaning: CL:0000388
+      nucleus_pulposus_cell:
+        title: "nucleus pulposus cell"
+        meaning: CL:0002564
+      cell_of_skeletal_muscle:
+        title: "cell of skeletal muscle"
+        meaning: CL:0000188
+      cardiac_muscle_cell:
+        title: "cardiac muscle cell"
+        meaning: CL:0000746
+      hepatocyte:
+        title: "hepatocyte"
+        meaning: CL:0000182
+      hepatic_stellate_cell:
+        title: "hepatic stellate cell"
+        meaning: CL:0000632
+      epithelial_cell:
+        title: "epithelial cell"
+        meaning: CL:0000066
+      intestinal_epithelial_cell:
+        title: "intestinal epithelial cell"
+        meaning: CL:0002563
+      epithelial_cell_of_proximal_tubule:
+        title: "epithelial cell of proximal tubule"
+        meaning: CL:0002306
+      pancreatic_acinar_cell:
+        title: "pancreatic acinar cell"
+        meaning: CL:0002064
+      stromal_cell_of_endometrium:
+        title: "stromal cell of endometrium"
+        meaning: CL:0002255
+      endothelial_cell:
+        title: "endothelial cell"
+        meaning: CL:0000115
+      neuron:
+        title: "neuron"
+        meaning: CL:0000540
+      nociceptive_neuron:
+        title: "nociceptive neuron"
+        broad_mappings:
+          - CL:0000540
+      astrocyte:
+        title: "astrocyte"
+        meaning: CL:0000127
+      leukocyte:
+        title: "leukocyte"
+        meaning: CL:0000738
+      macrophage:
+        title: "macrophage"
+        meaning: CL:0000235
+      monocyte:
+        title: "monocyte"
+        meaning: CL:0000576
+      t_cell:
+        title: "T cell"
+        meaning: CL:0000084
+      b_cell:
+        title: "B cell"
+        meaning: CL:0000236
       other:
         title: "Other"
       not_reported:
@@ -1683,6 +2127,10 @@ enums:
         title: "NCATS"
         description: National Center for Advancing Translational Sciences (NIH).
         meaning: ror:04pw6fb54
+      nci:
+        title: "NCI"
+        description: National Cancer Institute (NIH).
+        meaning: ror:040gcmg81
       other:
         title: "Other"
 
@@ -1775,6 +2223,9 @@ enums:
       leukemia:
         title: "Leukemia"
         meaning: MONDO:0005059
+      colorectal_cancer:
+        title: "Colorectal cancer"
+        meaning: MONDO:0005575
       other:
         title: "Other"
 
