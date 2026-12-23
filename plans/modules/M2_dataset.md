@@ -1,6 +1,7 @@
 # M2 assay and dataset: Assay and NAMPortalDataset
 
-**Decisions (README section 4):** D4, D11, D25a, D26, D27, D33, D34, D39, D40, D43, D46
+**Decisions (README section 4):** D4, D11, D25a, D26, D27, D33, D34, D39, D40,
+D43, D46
 
 ## Scope
 
@@ -45,9 +46,8 @@ removed).
 
 ### `Assay` (new; study-scoped `study_id` + `assay_id`)
 
-The FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4, has an Assay class
-with the same meaning. `class_uri` `OBI:0000070`. Exact mappings:
-`ndhcc:Assay` and `isa:assay`.
+The pinned FUSION version has an Assay class with the same meaning (D33).
+`class_uri` `OBI:0000070`. Exact mappings: `ndhcc:Assay` and `isa:assay`.
 
 | Slot | Required | Range | Description | Anchor / FUSION slot |
 |---|---|---|---|---|
@@ -57,10 +57,10 @@ with the same meaning. `class_uri` `OBI:0000070`. Exact mappings:
 | `description` | no | text | (existing slot) | `description` |
 | `nam_id` | yes | link → NAMs | The NAM that the assay realizes. | `nam` (BFO realizes) |
 | `context_of_use_id` | no | link → ContextOfUse | The context of use that the assay serves. | `context_of_use` |
-| `assay` | yes | `AssayEnum` (existing slot; OBI `meaning`, D5) | The assay technology. Moved from Datasets. | `technology_type` |
+| `assay` | yes | `AssayEnum`, multivalued (existing slot; OBI `meaning`, D5) | The assay technology. An assay that combines technologies (for example a multiome assay) has one value for each. Moved from Datasets. | `technology_type` |
 | `species` | yes | `SpeciesEnum`, multivalued (existing slot) | Species of the material that the assay measures. Moved from Datasets. | `species` |
 | `model_id` | no | multivalued; link → Model | The models that the assay runs on. | `runs_on` |
-| `device_id` | no | multivalued; link → Device | The device types that the assay runs on. | `runs_on` |
+| `device_id` | no | multivalued; link → Device | The device types that the assay runs on. Fill it only when the `Model` rows name no device or more than one (README section 2). | `runs_on` |
 | `landscape_id` | no | link → Landscape (existing slot) | The Landscape plan row that the assay fulfils. | Assay `landscape_id` |
 
 The Assay has no protocol slot. Each Level 1 file and each Biospecimen row
@@ -120,10 +120,21 @@ contact. The M0 FAIR field map gives each field and its key path.
 File membership comes from `File.dataset_id` (M10). C2M2:
 `file_in_collection`.
 
-### FUSION mapping
+### Migration
 
-`NAMPortalDataset` → `ndhcc:Dataset` (exact). `Assay` → `ndhcc:Assay`
-(exact).
+Before this PR merges, do these steps on the live datasets as a separate,
+approved step:
+
+1. For each `NAMPortalDataset` record from a NAMHub study, find or make the
+   `Assay` row that produced it. `nam_id` and `species` come from the dataset.
+   `assay` comes from its `measurement_technique`. Datasets of one assay share
+   one row.
+2. If a dataset has no `nam_id`, name its NAM first, because `Assay.nam_id` is
+   required.
+3. Fill `assay_id` on each dataset. Leave it blank for external reference
+   datasets.
+4. Check that the `funder` and `disease_focus` values of each dataset are on
+   its Grants and Studies rows. Then remove the four columns.
 
 ## Checks
 
@@ -135,8 +146,7 @@ File membership comes from `File.dataset_id` (M10). C2M2:
   - `NAMPortalDataset` loses `nam_id`, `species`, `funder` and
     `disease_focus`.
   - The `Datasets` table is retired.
-- The `assay` value of a file equals the `assay` of the Assay that the file
-  reaches through `dataset_id` and `assay_id`.
+- README section 8, question 1 holds the check of the file `assay` values.
 
 ## Assumptions
 
@@ -149,6 +159,4 @@ File membership comes from `File.dataset_id` (M10). C2M2:
 
 ## Open questions
 
-None. D39 resolves the earlier questions. Every dataset, external datasets
-too, gets a Synapse Dataset entity. `NAMPortalDataset` is the only dataset
-record.
+None.

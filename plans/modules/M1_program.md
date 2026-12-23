@@ -60,9 +60,10 @@ constrained).
 
 ### `Investigation` (new; global `investigation_id`)
 
-One funded center's programme of studies. `class_uri` `OBI:0000066`. Exact
-mappings: `ndhcc:Investigation` and `isa:investigation`. NDHCC is the
-FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4 (D33).
+One funded center's programme of studies. `class_uri` `OBI:0000066`
+(investigation). FUSION and ISA use the same IRI for a study. The exact mappings
+keep the two apart: `Studies` maps to `ndhcc:Study` and `isa:study`. Exact
+mappings: `ndhcc:Investigation` and `isa:investigation` (D33).
 
 | Slot | Required | Range | Description | Anchor / FUSION slot |
 |---|---|---|---|---|
@@ -105,7 +106,7 @@ file of the study. Studies reaches the institution through
     and `funding_agency`. `grant_id` becomes multivalued.
   - `institution` becomes an enum on Investigation and People.
   - `funding_agency` becomes an enum on Grants.
-- The prefix of each `landscape_id` is an `investigation_id`.
+- README section 8, question 1 holds the check of the `landscape_id` prefix.
 - Publications does not change in this module.
 - Generate `docs/landscape-dictionary.md` again (`just gen-landscape-dict`,
   PR #27) when a PR changes an enum that Landscape uses.
@@ -113,11 +114,14 @@ file of the study. Studies reaches the institution through
 ## Assumptions
 
 1. Changes to optional columns and to values do not break the live Synapse
-   tables. The schema manages their columns separately (ARIE-112 separated
-   the schema from Synapse registration).
+   tables. The columns of the live tables are managed separately from the
+   schema.
 2. Each current institution and funder has a ROR record.
 3. A study whose design has no OBI or EFO term gets the value "other" until
    a term is found.
+4. `landscape_id` is unique across all intake forms, so it is a global key. It
+   starts with an `<Institution>-<Program>` prefix. The schema on `main` does
+   not describe this format. Check it on the live rows before the PR.
 
 ## Open questions
 
@@ -131,16 +135,9 @@ file of the study. Studies reaches the institution through
 3. People holds `email`. People is also the contact for the datasets of a
    study (FAIR rubric metric 16; M0 FAIR field map). Is the table public?
    If not, which public field gives the contact?
-4. Some values on `main` repeat values that a key already reaches (D27):
-   - `Studies.funding_agency` repeats `Grants.funding_agency` through
-     `grant_id`. Resolved: this plan removes `Studies.funding_agency` and
-     makes `Studies.grant_id` multivalued, with one Grants row for each
-     funder.
-   - `People.grant_id` and `Publications.grant_id` repeat
-     `Studies.grant_id` through `study_id`, if a person or a publication
-     always has the grant of its study.
-
-   Remove the second repeat from the live tables? Recommendation: keep
+4. `People.grant_id` and `Publications.grant_id` repeat `Studies.grant_id`
+   through `study_id`, if a person or a publication always has the grant of its
+   study (D27). Remove them from the live tables? Recommendation: keep
    `People.grant_id` and `Publications.grant_id` if a person or a
    publication can have a grant that is not the grant of its study.
 5. `Studies.institution` moves to `Investigation`. A study with a lead

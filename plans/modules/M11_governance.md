@@ -36,9 +36,9 @@ One PR. Put the new template in `modules/governance.yaml`.
 
 ### FUSION mapping
 
-`AccessRequirement` → `ndhcc:AccessCondition` (close). `data_use_modifiers`
-→ `duo_terms`. NDHCC is the FUSION (NDHCC) LinkML model, version
-1.2.0-wave2r4 (D33).
+README section 1 gives the class mapping. `data_use_modifiers` maps to
+`duo_terms`, and `NAMs.access_requirement_id` maps to `access_condition`, in the
+pinned FUSION version (D33).
 
 Do not copy the MC2 `entityIdList`. Synapse stores the entities of each AR,
 and the dataset rows hold the link (one direction, README section 2).

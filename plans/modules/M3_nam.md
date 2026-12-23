@@ -1,6 +1,7 @@
 # M3 nam: NAM catalog
 
-**Decisions (README section 4):** D2, D4, D7, D11, D24, D27, D30, D31, D33, D35, D36, D41, D43, D44, D46
+**Decisions (README section 4):** D2, D4, D7, D11, D24, D27, D30, D31, D33,
+D35, D36, D41, D43, D44, D46
 
 ## Scope
 
@@ -46,12 +47,12 @@ Add or change:
 
 | Slot | Source and anchor (candidates) | Range | Notes |
 |---|---|---|---|
-| `nam_kind` (new, required) | FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4: `NAMKindEnum`. FUSION `nam_kind` (D41). | enum, one value | Values: `in_vitro_cellular_system`, `organoid`, `microphysiological_system`, `in_chemico_system`, `in_silico_model`, `in_vivo_system`, `composite_nam`. A composite NAM names its parts in `component_nam_id`. |
+| `nam_kind` (new, required) | The pinned FUSION version (D33): `NAMKindEnum`. FUSION `nam_kind` (D41). | enum, one value | Values: `in_vitro_cellular_system`, `organoid`, `microphysiological_system`, `in_chemico_system`, `in_silico_model`, `in_vivo_system`, `composite_nam`. A composite NAM names its parts in `component_nam_id`. |
 | `namo_id` (keep) | NAMO concrete class (mappings at the pinned commit, D7; relation and review state in the SSSOM file, D31). FUSION `namo_term`. | text (existing pattern) | The NAMO class gives the NAMO category. Use a NAMO concrete class, for example TwoDCellCulture, CellLineModel, ThreeDCellCulture, Organoid, CoCulture, OrganOnChip, TissueOnChip, QSARModel, PBPKModel, MLModel, DigitalTwin or MetabolicModel (see open question 2). |
 | `study_id` (change, required) | FUSION `developed_by_study` (D35) | link to Studies | The study that develops the NAM. Other studies use the NAM through `Assay.nam_id` (M2). `nam_id` stays global. |
 | `model_id` (new) | FUSION `uses_system` (D36, D43) | `model_id`, multivalued | The models that the NAM specifies (M4). They hold species, tissue, cell type, modeled disease, modeled phenotype and cell line. |
-| `device_id` (new) | FUSION `uses_system` (D36, D46) | `device_id`, multivalued | The device types that the NAM specifies and that none of its models names (M4). |
-| `material_id` (new) | FUSION Process `reagents` (close mapping, D44) | `material_id`, multivalued | The materials that the NAM specifies and that none of its models or protocols names (M7), for example the substrate of an in chemico NAM. |
+| `device_id` (new) | FUSION `uses_system` (D36, D46) | `device_id`, multivalued | The device types that the NAM specifies (M4). README section 2 says when to fill it. |
+| `material_id` (new) | FUSION Process `reagents` (close mapping, D44) | `material_id`, multivalued | The materials that the NAM specifies (M7). README section 2 says when to fill it. |
 | `physiological_features_assessed`, `human_relevance_rationale` (new) | FDA NAM guidance section B | text | `see_also` and `source` |
 | `endpoints_measured` (keep) | FDA NAM guidance section B (functional readouts) | text, multivalued | Add `see_also` and `source`. The FDA functional readouts are the endpoints that this slot holds, so no second slot is added (D27). |
 | `detection_method`, `statistical_method`, `result_classification_criteria` (new) | FDA C.1, C.2 | text | |
@@ -71,10 +72,10 @@ Remove:
 | Slot | Reason |
 |---|---|
 | `namo_class`, `namo_category` | NAMO gives them from `namo_id` (D41). |
-| `tissue_or_cell_type`, `organism` | `Model` holds the species, tissue and cell type (D43). |
-| `species`, `tissue`, `cell_type`, `modeled_disease`, `modeled_phenotype`, `biological_organization_level` | They are on `Model` (M4, D43). The NAM reaches them through `model_id`. |
-| `access_type`, `access_requirements`, `data_use_modifiers`, `license` | A FUSION NAM has one `access_condition` link, and FUSION projects these four from it. Keep `access_requirement_id` and `acknowledgement_statements`. The dataset record keeps the data access fields (M11). |
+| `tissue_or_cell_type`, `organism` | `Model` holds the species, tissue and cell type (M4, D43). The NAM reaches them through `model_id`. |
 | `related_publications` | `Publications.nam_id` holds this link (one direction, README section 2). |
+
+M11 removes the four access columns of `NAMs` and adds `access_requirement_id`.
 
 Keep `development_status`. M0 PR 2 adds the anchors of the kept slots.
 
@@ -82,15 +83,15 @@ Update the columns of syn75404716 as a separate, approved step.
 
 ### FUSION mapping (D33)
 
-Source: the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
+README section 1 gives the class mapping. Slot mappings to the pinned FUSION
+version:
 
-- `NAMs` is an exact mapping to `ndhcc:NAM`.
 - `study_id` maps to `developed_by_study`.
 - `model_id` and `device_id` map to `uses_system`.
 - `material_id` maps to Process `reagents` (close).
 - `nam_kind` maps to `nam_kind`.
 - `namo_id` maps to `namo_term`.
-- `access_requirement_id` maps to `access_condition`.
+
 - `InSilicoModel` (M4) maps to `uses_software` (close mapping).
 
 ## Checks

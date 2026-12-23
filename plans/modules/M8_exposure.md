@@ -1,6 +1,7 @@
 # M8 exposure: TestArticle, Exposure, reference compounds
 
-**Decisions (README section 4):** D4, D6, D10, D11, D24, D27, D29, D30, D33, D37, D44, D47, D48
+**Decisions (README section 4):** D4, D6, D10, D11, D24, D27, D29, D30, D33,
+D37, D44, D47, D48
 
 ## Scope
 
@@ -81,7 +82,7 @@ New slots (all optional):
 | `timepoint_reference_event` | Reuse the M6 slot. The event that `exposure_start` counts from. Blank means the first day of the culture. | enum |
 | `route_of_administration` | In vivo route; NCIT route terms | enum (for example oral, intravenous, subcutaneous, inhalation), with the D29 missing values |
 | `dosing_frequency` | FDA C.1 | text |
-| `control_role` | FDA C.7; OBI and BAO control terms. Values from the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4, `ControlKindEnum` (D37). A blank value means a test exposure. | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
+| `control_role` | FDA C.7; OBI and BAO control terms. Values from the pinned FUSION version, `ControlKindEnum` (D37). A blank value means a test exposure. | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
 | `control_justification` | FDA C.7 | text |
 | `protocol_id` | The treatment protocol (M7), with `protocol_type` treatment. For a physical stimulation it holds the stimulation parameters. | `protocol_id` |
 
@@ -146,14 +147,8 @@ valid.
 
 ## FUSION mapping
 
-Add these rows to `docs/mappings.sssom.tsv` (D31, D33). The target is the
-FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
-
-| NAMHub record | FUSION class | Relation |
-|---|---|---|
-| `TestArticle` | the `agent` of `ndhcc:Exposure` (a `ControlledValue` bound to CHEBI, with `dsstox_id`) | close |
-| `Exposure` | `ndhcc:Exposure` when `exposure_type` is growth factor or cytokine, small molecule or biological agent; `ndhcc:Intervention` for the other types | close |
-| `ReferenceCompoundSet`, `ReferenceCompound` | `ndhcc:ReferenceOrComparator` (a reference chemical set) | broad |
+README section 1 gives the class mappings. Add these slot mappings to the
+pinned FUSION version to `docs/mappings.sssom.tsv` (D31, D33).
 
 | NAMHub slot | FUSION slot |
 |---|---|

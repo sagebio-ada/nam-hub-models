@@ -1,6 +1,7 @@
 # M7 protocol: Protocol and Material
 
-**Decisions (README section 4):** D4, D11, D24, D26, D27, D33, D43, D44, D50, D51
+**Decisions (README section 4):** D4, D11, D24, D26, D27, D33, D43, D44, D50,
+D51
 
 ## Scope
 
@@ -12,20 +13,8 @@
    number and lot. Rows name it with `material_id` (D44).
 
 This module adds the two templates and the link from SOP documents. Each user
-module adds its own `protocol_id` link:
-
-| Module | Template | Change |
-|---|---|---|
-| M3 | NAMs | `protocol_id` (multivalued): the protocols that define the NAM |
-| M3 | NAMs | `material_id` (multivalued): the materials that the NAM specifies |
-| M4 | Model | `protocol_id` (multivalued) replaces `protocol_reference`. `material_id` (multivalued): the materials that are part of the model |
-| M4 | `CultureProtocol` (is_a `Protocol`) | Culture parameters (FDA C.8) and device run conditions (FDA C.9) |
-| M6 | Biospecimen | `protocol_id` (multivalued): the protocols that made the biospecimen from its parent |
-| M6 | Biospecimen | `material_id` (multivalued): the lots that the biospecimen used (D50) |
-| M8 | Exposure | `protocol_id`: the treatment protocol |
-| M10 | `Sequencing` (all levels) | `protocol_id` replaces `protocol_link`. Level 1 names the wet-lab protocols. Level 2 and above name a `ComputationalProtocol` |
-| M10 | `BulkChIPSeqLevel3and4` | `material_id` (multivalued) replaces `antibody` (D51) |
-| M10 | `ComputationalProtocol` (is_a `Protocol`) | The workflow fields of Level 2 and above, `analysis_type` and `software` |
+module (M3, M4, M6, M8, M10) adds its own `protocol_id` and `material_id`
+links. `../manifests/keys_and_links.csv` lists them.
 
 ## Starting point
 
@@ -76,9 +65,8 @@ value with no term as NAMHub-minted.
 
 Rules:
 
-- **Substrates.** A substrate that the submitter adds (matrix, hydrogel,
-  scaffold or coating) is a `Material`. A surface or a membrane that is part
-  of a device is on `Device` (M4). There is no separate substrate record.
+- **Placement.** README section 2 says which record names a material, and when a
+  substrate is on `Device`. There is no separate substrate record (D44).
 - **Material or test article.** A substance that is the same for all the
   biospecimens of an experiment is a `Material`. A substance that the
   experiment varies or tests is an `Exposure`, with an optional
@@ -95,13 +83,6 @@ Rules:
 - **Amounts.** The concentration of a material in a protocol belongs to the
   protocol (`parameters_description`, or the text slots of
   `CultureProtocol`).
-- **Links.** `Protocol.material_id` names the materials that a protocol
-  uses. `Model.material_id` names the materials that are part of the model.
-  `NAMs.material_id` names the other materials that a NAM specifies. Name
-  each material in one of these places (D27). Two links are for the material
-  that was used, not for the material that is specified:
-  `Biospecimen.material_id` (the lots, D50) and `material_id` on the ChIP-seq
-  files (the antibodies, D51).
 
 **Reason:** FDA C.8 asks for the culture medium, supplements and culture
 surface. Free text cannot show that two studies used the same product, and
@@ -135,23 +116,21 @@ Add `protocol_id` (optional). It links an SOP document
 names the protocol. The protocol does not list its documents (one
 direction, README section 2).
 
-**Reason:** One protocol serves many models, biospecimens, exposures and files. A
-record stores its type, version and parameters once, and a correction is
-made once (D27). Before this module, the only protocol data was a URL that
+**Reason:** One protocol serves many models, biospecimens, exposures and
+files. A record stores its type, version and parameters once, and a correction
+is made once (D27). Before this module, the only protocol data was a URL that
 repeats on every sequencing file.
 
 ### FUSION mapping (D33)
 
-Source: the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4. FUSION
-projects its NF protocol template the same way.
+README section 1 gives the class mappings. One `Protocol` row is one version.
+Slot mappings to the pinned FUSION version:
 
-- `Protocol` is an exact mapping to `ndhcc:ProtocolVersion`. One row is one
-  version.
 - `protocol_version` maps to `version_label`.
 - `protocol_link` maps to `protocol_uri`.
 - `protocol_type` maps to Protocol `protocol_type`.
-- `Material` is a close mapping to `ndhcc:ReagentFacts`. `catalog_number`
-  and `lot_number` map to `catalog_number` and `lot`.
+- `Material.catalog_number` and `.lot_number` map to `ReagentFacts`
+  `catalog_number` and `lot`.
 
 ## Checks
 

@@ -40,7 +40,7 @@ One PR. The Curator output changes (major version: a value changes).
 | `SexEnum` | Keep "unknown" and give it its term. Add "not reported" and "not applicable" from the shared set (D29). M0 PR 3 adds them if it runs first. Reason: "unknown" (not known or not determined) and "not reported" (not given by the submitter) are different gaps. | `NCIT:C17998`, `NCIT:C43234`, `NCIT:C48660` |
 | `ethnicity` | Bind to an enum, with the D29 missing values. | NCIT terms for the OMB categories (see open question 1) |
 | `reported_ancestry` | Bind to an enum, with the D29 missing values. Add values for each dataset. | HANCESTRO |
-| `DiagnosisEnum` | Keep the generic name. Add values for each dataset, as `TissueEnum` does. Move the IBD-only usage guidance out of the descriptions. Reason: a generic enum must not carry guidance for one disease. M3 reuses the enum for `modeled_disease`; `diagnosis` keeps the donor role (D30). | MONDO; healthy control stays NCIT |
+| `DiagnosisEnum` | Keep the generic name. Add values for each dataset, as `TissueEnum` does. Move the IBD-only usage guidance out of the descriptions. Reason: a generic enum must not carry guidance for one disease. M4 reuses the enum for `modeled_disease` on `Model`; `diagnosis` keeps the donor role (D30). | MONDO; healthy control stays NCIT |
 | `therapeutic_drug_level_unit` | Change from free text to a new `ConcentrationUnitEnum`. Use the same value names as the concentration values of `DoseUnitEnum` (PR #23). It is a separate enum, because a drug level has no unit such as MOI or milligram per kilogram. | UO (for example microgram per milliliter) |
 | `TherapeuticResponseEnum` | Record the values as NAMHub-minted in the decision log. | — |
 | `TherapeuticAgentEnum` | Make it the shared agent vocabulary. M8 `TestArticle` uses it again (see open question 4). Add CHEBI and PubChem `exact_mappings` where they exist. | NCIT (on `main`), CHEBI |
@@ -50,12 +50,11 @@ M0 PR 2 adds the anchors of the classes and the other slots.
 
 ### FUSION mapping (D33)
 
-Source: the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
+README section 1 gives the class mappings. Slot mappings to the pinned FUSION
+version:
 
-- `Individual` is an exact mapping to `ndhcc:Source`.
-- `Diagnosis`, `IBDDiagnosis` and `Treatment` are close mappings to
-  `ndhcc:ClinicalObservation`. Use `observation_kind` diagnosis for the
-  diagnosis templates and therapy for `Treatment`.
+- `observation_kind` is diagnosis for the diagnosis templates and therapy for
+  `Treatment`.
 - `age_at_diagnosis` maps to `age_at_event`.
 - `diagnosis` maps to `observed_value`.
 

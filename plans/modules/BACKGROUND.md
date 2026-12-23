@@ -3,7 +3,7 @@
 This file gives the background of the module plans: the sources that were
 read, what each standard gives and does not give, and where each standard or
 guidance item is in the NAMHub model. The [README](README.md) holds the
-decisions (D1 to D53) and the rules. The module plans (M0 to M12) hold the
+decisions (D1 to D55) and the rules. The module plans (M0 to M12) hold the
 slots. When this file disagrees with a module plan, the module plan is
 correct.
 
@@ -150,7 +150,9 @@ to derive them later. No such build is planned (D14, D26).
 
 These tables show where each item of the guidances is recorded. The guidances
 are not binding, and most of the fields are optional (D8). A field in the
-model does not show that a submission is complete.
+model does not show that a submission is complete. The numbers C.1 to C.9 are
+NAMHub numbers. They follow the order of the items in section C of the guidance,
+which has no numbers.
 
 ### FDA NAM draft guidance
 
@@ -166,7 +168,7 @@ model does not show that a submission is complete.
 | C.6 Donor variability and phenotype | M5 `Individual`, `Diagnosis`, through `Biospecimen.individual_id` or the donor link of `Model` |
 | C.7 Reference compounds and controls | M8 `Exposure.control_role`, `ReferenceCompoundSet`, `ReferenceCompound` |
 | C.8 Medium, serum, antibiotics, passage, incubator, coatings | M4 `CultureProtocol`; M7 `Material`; Biospecimen `passage_number`, `material_id` |
-| C.9 Device: flow, shear, matrix, scaffold, leaching, adsorption, biocompatibility | M4 `Device`; M4 `CultureProtocol` (flow, shear); M7 `Material` (matrix, scaffold) |
+| C.9 Device: flow, shear, matrix, scaffold (with mechanical properties), leaching, adsorption, biocompatibility | M4 `Device`; M4 `CultureProtocol` (flow, shear); M7 `Material` (matrix, scaffold). Mechanical properties: M4 open question 2 |
 | D. Comparator performance, benefits, limitations, risk contribution, objective | M9 `CredibilityAssessment`, `CredibilityEvidence`, `AssessmentResult`, `ContextOfUse.drug_development_objective` |
 
 ### FDA credibility guidances for in silico models

@@ -1,6 +1,7 @@
 # M12 provenance: evidence for metadata values
 
-**Decisions (README section 4):** D4, D11, D26, D27, D29, D31, D32, D33, D37, D41, D42
+**Decisions (README section 4):** D4, D11, D26, D27, D29, D31, D32, D33, D37,
+D41, D42
 
 ## Scope
 
@@ -43,15 +44,15 @@ One row for each value that a run read, computed or reviewed.
 |---|---|---|
 | `assertion_id` | Key, unique with `study_id` | string |
 | `curation_run_id` (required) | The run that made the assertion | `curation_run_id` |
-| `target_template` (required) | The template of the record | enum of NAMHub template names |
-| `target_id` (required) | The key of the record: the Synapse ID of a file, or the `<entity>_id` of a record in the study | string |
-| `target_field` | The slot name. Empty when the assertion is about the whole record. For a link record (Diagnosis, Treatment), the field that is part of the key, with `value`, names the row. | string |
+| `target_template` (required) | The template of the record | enum of NAMHub template names. A PR that adds a template adds its name (README section 2) |
+| `target_id` (required) | The key of the record: the Synapse ID of a file, or the `<entity>_id` of a record. For a record with a composite key (Diagnosis, IBDDiagnosis, Treatment, Exposure, ReferenceCompound), the parts of its key, without `study_id`, in the order of its `unique_keys`, joined with a vertical bar. Keep the place of a blank part. The study is the `study_id` of the assertion | string |
+| `target_field` | The slot name. Empty when the assertion is about the whole record. | string |
 | `value` | The value as the template holds it (normalized) | string |
 | `original_value` | The value as the source states it, before normalization | string |
 | `source_id` (required unless the run `agent_type` is `data_analysis_pipeline` or `computational_model`) | The source: a Synapse ID with version (`syn123.4`), a DOI or PubMed CURIE, or a URL | string, pattern |
 | `location_type`, `location` | Where in the source: page, section, table, figure, cell, line, time, region or data field, and its label (for example "page 4, table 2, row 3"). W3C Web Annotation selector (`oa:hasSelector`). | enum and text |
 | `source_quote` | The exact text that states the value. W3C Web Annotation `oa:TextQuoteSelector`. | text |
-| `knowledge_level` (required) | The kind of statement that the value is: `knowledge_assertion` (stated in the source), `logical_entailment` (inferred by rule from stated values), `prediction` (inferred by a model), `statistical_association`, `text_co_occurrence`, `observation` (measured or computed from data), with the D29 missing values. Biolink KnowledgeLevelEnum, values verbatim (D42). It replaces the NAMHub-minted `value_origin`. | enum |
+| `knowledge_level` (required) | The kind of statement that the value is: `knowledge_assertion` (stated in the source), `logical_entailment` (inferred by rule from stated values), `prediction` (inferred by a model), `statistical_association`, `text_co_occurrence`, `observation` (measured or computed from data), with the D29 missing values. Biolink KnowledgeLevelEnum, values verbatim (D42).  | enum |
 | `computed_by_protocol_id` | For a value that a data analysis pipeline or a computational model made (the run `agent_type`): the `ComputationalProtocol` (tool and version) that computed it (M7, M10) | `protocol_id` |
 | `assertion_method` (required) | ECO assertion method: manual (`ECO:0000218`) or automatic (`ECO:0000203`) | enum |
 | `planning_state` | planned, observed, cannot_tell (for example a planned sample count against the observed one) | enum |
@@ -61,10 +62,10 @@ One row for each value that a run read, computed or reviewed.
 | `reviewer` | ORCID of the curator who reviewed the assertion | ORCID pattern |
 
 The values of `resolution_state`, `review_state`, `planning_state` and
-`confidence` are the values of the FUSION (NDHCC) LinkML model, version
-1.2.0-wave2r4, used verbatim (D37). The FUSION missing-value tokens
-(`not_stated`, `not_assessed`, `not_applicable`) map to the D29 set in SSSOM.
-The NAMHub enums keep the D29 values.
+`confidence` are the values of the pinned FUSION version, used verbatim (D37).
+The FUSION missing-value tokens (`not_stated`, `not_assessed`,
+`not_applicable`) map to the D29 set in SSSOM. The NAMHub enums keep the D29
+values.
 
 Rules:
 
@@ -91,7 +92,7 @@ Rules:
 | Slot | Source and anchor (candidate) | Range |
 |---|---|---|
 | `curation_run_id` | Key | string |
-| `agent_type` (required) | The kind of agent that made the run: `manual_agent`, `automated_agent`, `data_analysis_pipeline`, `computational_model`, `text_mining_agent` (for example Curie), `image_processing_agent`, `manual_validation_of_automated_agent`, with the D29 missing values. Biolink AgentTypeEnum, values verbatim (D42). It replaces the NAMHub-minted `run_method`. | enum |
+| `agent_type` (required) | The kind of agent that made the run: `manual_agent`, `automated_agent`, `data_analysis_pipeline`, `computational_model`, `text_mining_agent` (for example Curie), `image_processing_agent`, `manual_validation_of_automated_agent`, with the D29 missing values. Biolink AgentTypeEnum, values verbatim (D42).  | enum |
 | `curation_agent` (required) | The curator (ORCID) or the tool (name). The name is not `agent`, because M8 `TestArticle.agent` is an enum. | string |
 | `agent_version` | The tool version | string |
 | `run_date` (required) | — | date |
@@ -99,7 +100,8 @@ Rules:
 | `profile_id` (required) | The curation profiles that the run used. With `schema_version`, they are the resolved curation specification of the run. | `profile_id`, multivalued |
 | `study_id` | The study that the run covered, when it covered one study | `study_id` |
 
-PROV-O anchor: `prov:Activity`, with `prov:wasAssociatedWith` the `curation_agent`.
+PROV-O anchor: `prov:Activity`, with `prov:wasAssociatedWith` the
+`curation_agent`.
 
 ### `CurationProfile` (new; global `profile_id`)
 
@@ -124,14 +126,8 @@ run reports the conflict and does not choose.
 
 ### Mappings to the FUSION knowledge base
 
-Add rows to `docs/mappings.sssom.tsv` (D31, D33) from these templates to the
-FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4. Add the NDHCC prefix.
-
-| NAMHub record | FUSION class | Relation |
-|---|---|---|
-| `Assertion` | `ndhcc:ControlledValue` with `ndhcc:SourceLocator` (and `ndhcc:EvidenceRecord`) | close |
-| `CurationRun` | `ndhcc:AssertionActivity` | close |
-| `CurationProfile` | none | — |
+README section 1 gives the class mappings. Add the slot mappings to the pinned
+FUSION version to `docs/mappings.sssom.tsv` (D31, D33).
 
 D37 rule: use the FUSION enum values verbatim for `resolution_state`,
 `review_state`, `planning_state` and `confidence`. Model a conflict as two
@@ -154,10 +150,7 @@ pipeline makes it later).
 
 - The checks in README section 2.
 - The Curator diff shows only the three new templates.
-- README section 8, question 1 adds: each `Assertion` names an existing
-  record and field; its `value` equals the value in that record; a value
-  from a run with `agent_type` `data_analysis_pipeline` or
-  `computational_model` names a protocol.
+- README section 8, question 1 holds the record checks of `Assertion`.
 
 ## Assumptions
 

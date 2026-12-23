@@ -1,7 +1,7 @@
 # M0 core: module split, anchors, key conventions
 
 **Decisions (README section 4):** D3, D4, D6, D11, D13, D25a, D26, D27, D28,
-D29, D30, D31, D34, D36, D39, D42, D43, D47
+D29, D30, D31, D33, D34, D36, D39, D42, D43, D47
 
 ## Scope
 
@@ -92,6 +92,9 @@ Later plans add `modules/material.yaml` and `modules/protocol.yaml` (M7),
   log.
 - Each later module PR adds one entry for each reason in its plan.
 - Add anchors to every existing class, slot and enum value.
+- Add the FUSION mappings of every existing class and slot (D33). README
+  section 1 gives the class mappings, and each module plan gives its slot
+  mappings. A PR that adds an element adds its FUSION mapping.
 
 Classes:
 
@@ -191,8 +194,10 @@ Mappings (D31):
 
 Prefixes:
 
-- Add the prefixes that the anchors need: IAO, HANCESTRO, PROV, dcterms,
-  BAO, T4FS and biolink (`https://w3id.org/biolink/vocab/`, D42). OBI, PATO, UO and the others in `enums.yaml` exist.
+- Add the prefixes that the anchors need: IAO, HANCESTRO, PROV, dcterms, BAO,
+  T4FS, ndhcc (`https://w3id.org/ndhcc/linkml/`, D33) and biolink
+  (`https://w3id.org/biolink/vocab/`, D42). OBI, PATO, UO and the others in
+  `enums.yaml` exist.
 - Keep EFO and EDAM on identifiers.org (README section 3).
 
 Checks for this PR:
@@ -239,12 +244,12 @@ Every module plan uses these conventions.
   and the linked value. For Exposure it has `exposure_order` in place of a
   value.
 - **Catalog entries that studies share:** use a global `<entity>_id`. Today
-  these are `nam_id` and `model_id`. Later plans add `investigation_id`
-  (M1), `device_id` (M4), `material_id` (M7), `test_article_id`
-  and `reference_compound_set_id` (M8), `access_requirement_id` (M11),
-  `protocol_id` (M7), `context_of_use_id` and `acceptance_criterion_id`
-  (M9), and `curation_run_id` and `profile_id` (M12). Open question 1
-  confirms this scope.
+  these are `nam_id`, `model_id` and `landscape_id`. Later plans add
+  `investigation_id` (M1), `device_id` (M4), `material_id` (M7),
+  `test_article_id` and `reference_compound_set_id` (M8),
+  `access_requirement_id` (M11), `protocol_id` (M7), `context_of_use_id` and
+  `acceptance_criterion_id` (M9), and `curation_run_id` and `profile_id`
+  (M12). Open question 1 confirms this scope.
 - **Identifiers:** the key of a record is its identifier (FAIR rubric
   metrics 1 and 4). Synapse entities use the Synapse ID (Bioregistry prefix
   `synapse`). Records that have a DOI also keep `doi`. Do not add a
@@ -324,9 +329,10 @@ mixin of FAIR fields.
 ## Open questions
 
 1. Must `device_id`, `material_id`, `test_article_id`,
-   `reference_compound_set_id` and `protocol_id` be global (a shared catalog across studies, as the plans
-   assume) or study-scoped like records? Recommendation: global, because
-   each one can serve more than one study (D11).
+   `reference_compound_set_id` and `protocol_id` be global (a shared catalog
+   across studies, as the plans assume) or study-scoped like records?
+   Recommendation: global, because each one can serve more than one study
+   (D11).
 2. Open points for the class and slot anchors (PR 2):
    - (a) Fields of other data models (C2M2, GDC, HTAN2, CELLxGENE, the NF
      dataset schema) have no IRI for each field. Declare NAMHub-defined

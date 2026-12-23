@@ -66,7 +66,7 @@ studies, so its ID is global (D11).
 | `decision_supported` | The decision that the NAM output informs. FUSION `DecisionSupported.decision_text` | text |
 | `model_influence`, `decision_consequence` | The weight of the NAM output in the decision, and the consequence of a wrong decision. FDA CDRH 2023; FDA AI draft, step 3. Each is low, medium or high (D16), with the D29 missing values (D37). They depend only on the context of use (D38). FUSION `DecisionSupported.model_influence`, `.decision_consequence` | enum |
 | `biomarker_category` | The FDA-NIH BEST glossary categories: susceptibility/risk, diagnostic, monitoring, prognostic, predictive, pharmacodynamic/response, safety; with the D29 missing values. FUSION `biomarker_category` | enum |
-| `use_tags` | The intended uses, as the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4, gives them in `UseTagEnum`: drug efficacy testing, disease modeling, toxicity prediction, drug safety assessment, drug discovery screening, mechanism elucidation, biomarker discovery, model development or characterisation, regulatory qualification, data infrastructure, training or dissemination. FUSION `use_tags` | enum, multivalued |
+| `use_tags` | The intended uses, as the pinned FUSION version gives them in `UseTagEnum`: drug efficacy testing, disease modeling, toxicity prediction, drug safety assessment, drug discovery screening, mechanism elucidation, biomarker discovery, model development or characterisation, regulatory qualification, data infrastructure, training or dissemination. FUSION `use_tags` | enum, multivalued |
 | `drug_development_objective` | FDA NAM guidance D: replace, fill a data gap, confirm or complement | enum, multivalued |
 | `regulatory_purpose` | FDA NAM guidance A | text |
 | `target_population` | The population or system that the decision is about | text |
@@ -131,7 +131,8 @@ files. A summary result row can name the file in `results_file_id`.
 
 **Reason for `outcome`:** A categorical result cannot be compared with a
 threshold by a check, so a person states the outcome. For a numeric result,
-the check in README section 8 compares `result_value`, the criterion and `outcome`.
+the check in README section 8 compares `result_value`, the criterion and
+`outcome`.
 
 `AssessmentDimensionEnum`:
 
@@ -160,8 +161,8 @@ check.
 
 ### PR 2: `CredibilityAssessment` and `CredibilityEvidence` (all NAMs)
 
-`ValidationAssessment` is not a separate template (D40). `CredibilityAssessment`
-holds the validation fields and the credibility fields of every NAM. FUSION
+`CredibilityAssessment` holds the validation fields and the credibility fields
+of every NAM. FUSION
 has one modality-neutral `CredibilityAssessment` in the same way.
 
 #### `CredibilityAssessment` (new; study-scoped `credibility_assessment_id`)
@@ -254,18 +255,9 @@ on the context of use, so it goes on `AICredibilityAssessment`.
 
 ## FUSION mapping
 
-Add these rows to `docs/mappings.sssom.tsv` (D31, D33). The target is the
-FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4. The v2 context-of-use
-module is version 1.3.0-wave3f1.1.
-
-| NAMHub record | FUSION class | Relation |
-|---|---|---|
-| `ContextOfUse` | `ndhcc:ContextOfUse` | exact |
-| `AcceptanceCriterion` | `ndhcc:AcceptanceCriterion` (`ndhcc:QCThreshold` when scoped to an assay and level) | exact |
-| `AssessmentResult` | `ndhcc:AssessmentResult` (`ndhcc:QualityAssessment` for QC rows) | exact |
-| `CredibilityAssessment` | `ndhcc:CredibilityAssessment` | exact |
-| `AICredibilityAssessment` | `ndhcc:InSilicoCredibility` | close |
-| `CredibilityEvidence` | `ndhcc:CredibilityEvidence` | exact |
+README section 1 gives the class mappings. Add these slot mappings to the
+pinned FUSION version to `docs/mappings.sssom.tsv` (D31, D33). The
+context-of-use slots use the v2 context-of-use module.
 
 | NAMHub slot | FUSION slot |
 |---|---|
@@ -291,25 +283,13 @@ The NAMHub enums keep the D29 values.
 - Each PR's Curator diff shows only its new templates. PR 1 also shows the
   `qc_report` value of `SupportingFileTypeEnum`. PR 3 also shows the three
   optional `InSilicoModel` columns.
-- README section 8, question 1 adds:
-  - An `AssessmentResult` has `result_value` or `value_text`. When it has
-    a `result_value` and a criterion, its `outcome` agrees with the
-    criterion.
-  - A credibility comparator dataset is not a training,
-    tuning or calibration dataset of the same model (FDA CDRH 2023:
-    calibration is not validation; FDA AI draft: test data independence).
-  - When `credibility_framework` is FDA CDRH 2023, FDA AI draft or OECD
-    ((Q)SAR), `in_silico_model_id` and `model_risk` have values, and the
-    linked `ContextOfUse` has `model_influence` and `decision_consequence`.
-    These are the in silico frameworks.
-  - An `AICredibilityAssessment` is only for a data-driven or hybrid model.
-    A hybrid model has one assessment under each FDA framework.
+- README section 8, question 1 holds the record checks of these templates.
 
 ## Assumptions
 
 1. The required fields above are the D8 minimum for M9. All other fields
-   are optional. The checks above make some fields required for an in silico
-   framework.
+   are optional. README section 8, question 1 makes some fields
+   required for an in silico framework.
 2. The `cou_category` examples, the evidence categories and the adequacy
    options are copied from the FDA texts as these plans quote them. Check
    each value against the guidance text in the PR.

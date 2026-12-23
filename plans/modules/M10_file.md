@@ -1,7 +1,7 @@
 # M10 file: shared File and sequencing templates
 
 **Decisions (README section 4):** D4, D5, D6, D11, D19, D21, D22, D24,
-D25a, D27, D33, D39, D44, D45, D47, D51, D52, D53
+D25a, D27, D33, D39, D44, D45, D47, D51, D52, D53, D54, D55
 
 Other assay families (imaging, plate readouts, mass spectrometry, in silico
 outputs and code, and others) get one plan for each family, after this
@@ -77,7 +77,7 @@ the generated files.
 | `File` gains `dataset_id`. It names the Synapse Dataset entity, that is the `NAMPortalDataset` record. The `Datasets` table is retired (D39). | C2M2 `file_in_collection` |
 | `File` gains `size_in_bytes` | C2M2 `size_in_bytes` |
 | `File` gains `sha256` (optional, as `md5` is) | C2M2 `sha256` |
-| `File` gains `file_data_type` (optional). The name is not `data_type`, because `main` uses `data_type` for `DataCategoryEnum` (Datasets, NAMPortalDataset, Publications), and one slot name has one range. | EDAM `data:` (C2M2 `data_type`, exact mapping) |
+| `File` gains `file_data_type` (optional, one value). It uses the existing `DataCategoryEnum` (D55). The name is not `data_type`: that slot is multivalued and describes a whole dataset or publication. | EDAM `data:` (C2M2 `data_type`, exact mapping). M0 PR 2 adds the terms of the values |
 | `File` gains `compression_format` | EDAM format (C2M2 `compression_format`) |
 | `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2 (D52). | `read_indicator` is a list (PR #24) |
@@ -95,8 +95,10 @@ Sources of the eight context columns (D47):
 
 | File column | Source record |
 |---|---|
-| `individual_id`, `model_id`, `tissue`, `biospecimen_type` | Biospecimen |
-| `species`, `sex` | Individual, through `Biospecimen.individual_id`. When the biospecimen has no `individual_id` (D53), `species` comes from `Model`, and `sex` and `individual_id` are blank |
+| `model_id`, `biospecimen_type` | Biospecimen |
+| `individual_id` | Biospecimen. Blank when the biospecimen has no `individual_id` (D53) |
+| `tissue` | Biospecimen. When it is blank there, `Model`, through `model_id` (D54) |
+| `species`, `sex` | Individual, through `Biospecimen.individual_id`. When that is blank (D53): `species` from `Model`, and `sex` from the donor of the `Model` (`Model.study_id` and `Model.individual_id`), if it has one |
 | `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45); `Biospecimen.cell_line` when the biospecimen has no `Model` |
 | `exposure_agent` | Exposure, through `biospecimen_id` |
 
@@ -145,8 +147,8 @@ parameters and peak-calling software. Then map each file to its row. Do
 this as a separate, approved step.
 
 **Reason:** All the files of one pipeline run repeat the same workflow name,
-version, link, parameters and software. A protocol record stores them once (D27), and
-ISA models data processing as a process that runs a protocol.
+version, link, parameters and software. A protocol record stores them once
+(D27), and ISA models data processing as a process that runs a protocol.
 
 ### PR 4: HTAN2 and SRA alignment (output changes)
 
@@ -161,7 +163,8 @@ ISA models data processing as a process that runs a protocol.
   GENCODE release file). Do not add `genomic_reference_url`: each
   `GenomicReferenceEnum` value has its assembly accession as `meaning`. Add
   a new assembly as a new enum value (D6a).
-- Single-cell Level 2 templates: add `barcode_whitelist_link`.
+- Single-cell Level 2 and Level 3/4 templates, and multiome Level 3/4: add
+  `barcode_whitelist_link`.
 - `SequencingLevel1`: add `read_length` and `library_name`.
 - Record the HTAN2 commit SHA for these mappings in the decision log (D22).
 
@@ -174,13 +177,8 @@ ISA models data processing as a process that runs a protocol.
 
 ## FUSION mapping
 
-Add these rows to `docs/mappings.sssom.tsv` (D31, D33). The target is the
-FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
-
-| NAMHub record | FUSION class | Relation |
-|---|---|---|
-| `SupportingFile` and the sequencing file templates | `ndhcc:DataFile` | exact |
-| `ComputationalProtocol` | `ndhcc:ProtocolVersion` | exact |
+README section 1 gives the class mappings. Add these slot mappings to the
+pinned FUSION version to `docs/mappings.sssom.tsv` (D31, D33).
 
 | NAMHub slot | FUSION slot |
 |---|---|
@@ -205,10 +203,9 @@ Do the standard checks (README section 2).
   templates and enum values. PR 2 and PR 3 remove columns from Level 2 and
   above (major version). PR 4 adds optional columns and enum values (minor
   version).
-- The `assay` value of a file equals the `assay` of the Assay that the file
-  reaches through `dataset_id`. The per-template enum narrowing of `assay`
-  stays.
-- Each value of a context column equals a value of its source record (D47).
+- The per-template enum narrowing of `assay` stays.
+- README section 8, question 1 holds the checks of `assay` and of the context
+  columns (D47).
 
 ## Assumptions
 
