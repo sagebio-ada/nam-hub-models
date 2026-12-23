@@ -1,6 +1,6 @@
 # M8 exposure: TestArticle, Exposure, reference compounds
 
-**Decisions (README section 4):** D4, D6, D10, D11, D24, D27, D29, D30, D33, D37
+**Decisions (README section 4):** D4, D6, D10, D11, D24, D27, D29, D30, D33, D37, D44, D47, D48
 
 ## Scope
 
@@ -10,12 +10,29 @@ exposure can be a chemical, a biological agent, a genetic perturbation or a
 physical stimulation. Record the reference compounds
 that benchmark a NAM (FDA C.7).
 
-This module runs after M4, M5, M6 and M7. It reuses the shared agent enum (M5),
-`ConcentrationUnitEnum` (M5) and the timepoint slots (M6).
+This module runs after M4, M5, M6 and M7. It reuses the shared agent enum
+(M5) and `timepoint_reference_event` (M6).
+
+## Starting point
+
+`main` has an `Exposure` template (PR #23). It has one row for each exposure
+of a biospecimen. The key is `study_id` + `biospecimen_id` +
+`exposure_order`. Its other slots are `exposure_agent` (required text),
+`exposure_type` (required), `exposure_dose`, `exposure_dose_unit`,
+`exposure_start`, `exposure_duration` and `exposure_time_unit`.
+
+- `ExposureTypeEnum` has seven values and `DoseUnitEnum` has seven values.
+  None has a term.
+- Every file template has an `exposure_agent` column. It is a copy of the
+  values of the exposures of the file's biospecimens (D47).
+- `main` has no record for a test article or a reference compound, no
+  control role, and no in vivo exposure.
 
 ## Changes
 
-One PR adds four templates in `modules/exposure.yaml`. The anchors are
+One PR adds three templates and extends `Exposure`, in
+`modules/exposure.yaml` (D48). The Curator output changes (major version: a
+key changes). The anchors are
 candidates until the OLS check.
 
 ### `TestArticle` (new; global `test_article_id`)
@@ -28,6 +45,7 @@ candidates until the OLS check.
 | `chebi_id` | CHEBI (D6b) | pattern `^CHEBI:\d+$` |
 | `pubchem_cid` | PubChem compound ID (C2M2 uses PubChem for substances) | pattern `^\d+$` |
 | `dtxsid` | EPA CompTox DSSTox substance ID, the usual ID for toxicology chemicals | pattern `^DTXSID\d+$` |
+| `description` | Reuse the shared slot | text |
 | `preparation`, `storage`, `vehicle` | FDA C.1 (test substance preparation and storage) | text |
 
 Fill `agent` when the substance is in the enum. Otherwise fill one of
@@ -38,35 +56,53 @@ genetic perturbation (for example an siRNA or a guide RNA) is a
 A `TestArticle` is an input (D30). The analytes that an assay measures are
 observed values and belong to the assay file templates.
 
-### `Exposure` (new; study-scoped `exposure_id`)
+### `Exposure` (extend the template on `main`)
 
-One row for each test article or stimulation applied to one model or
-animal.
+One row for each agent or stimulation applied to one biospecimen or animal,
+in the order applied.
+
+Existing slots (all stay, with their names):
+
+| Slot | Change |
+|---|---|
+| `study_id`, `exposure_order` | None. They stay required and part of the key. |
+| `biospecimen_id` | In vitro: the biospecimen that received the agent. Not required, because an in vivo row names `individual_id`. |
+| `exposure_agent` (required, text) | None. It is the display name of the agent, and the files copy it (D47). When the row names a `test_article_id`, it equals the `test_article_name` of that row. For a physical stimulation it names the stimulation, for example "cyclic stretch". |
+| `exposure_type` (required) | Keep the seven values (growth factor or cytokine, small molecule, overexpression, knockdown, knockout, co-culture, other). Add biological agent and physical stimulation. ISA treatment. |
+| `exposure_dose`, `exposure_dose_unit` | Add UO mass-per-body-mass units to `DoseUnitEnum` for in vivo doses (for example milligram per kilogram). FDA C.1 |
+| `exposure_start`, `exposure_duration`, `exposure_time_unit` | None. FDA C.1; UO. `exposure_start` counts from the first day of the culture, unless `timepoint_reference_event` names a different event. |
+
+New slots (all optional):
 
 | Slot | Source and anchor | Range |
 |---|---|---|
-| `exposure_id` | Key, unique with `study_id` | string |
-| `biospecimen_id` | In vitro: the model that received the article | `biospecimen_id` |
-| `individual_id` | In vivo: the animal that received the dose (D10) | `individual_id` |
-| `exposure_type` (required) | ISA treatment; one template holds chemical exposures and other interventions, because they share the same fields | enum: chemical, biological agent, genetic perturbation, physical stimulation |
-| `test_article_id` | The article that was applied. Empty for a physical stimulation, whose parameters are on its protocol (`protocol_id`). | `test_article_id` |
+| `individual_id` | In vivo: the animal that received the dose (D10). It joins the key. | `individual_id` |
+| `test_article_id` | The article that was applied, when its preparation, vehicle or chemical ID matters | `test_article_id` |
+| `timepoint_reference_event` | Reuse the M6 slot. The event that `exposure_start` counts from. Blank means the first day of the culture. | enum |
 | `route_of_administration` | In vivo route; NCIT route terms | enum (for example oral, intravenous, subcutaneous, inhalation), with the D29 missing values |
-| `dose`, `dose_unit` | FDA C.1. `dose_unit` uses a new `DoseUnitEnum`. It holds the `ConcentrationUnitEnum` values (M5) and UO mass-per-body-mass units for in vivo doses (for example milligram per kilogram). A separate enum keeps mass-per-body-mass units out of the Treatment drug-level unit. | float and enum |
 | `dosing_frequency` | FDA C.1 | text |
-| `exposure_duration`, `exposure_duration_unit` | FDA C.1; UO | float and `TimeUnitEnum` |
-| `timepoint_offset`, `timepoint_offset_unit`, `timepoint_reference_event` | Reuse the M6 slots. They give the start of the exposure, so that a mixture and a sequence of exposures are different (assumption 2). | float and enums |
-| `control_role` | FDA C.7; OBI and BAO control terms. Values from the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4, `ControlKindEnum` (D37). Optional. A blank value means a test exposure. | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
+| `control_role` | FDA C.7; OBI and BAO control terms. Values from the FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4, `ControlKindEnum` (D37). A blank value means a test exposure. | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
 | `control_justification` | FDA C.7 | text |
 | `protocol_id` | The treatment protocol (M7), with `protocol_type` treatment. For a physical stimulation it holds the stimulation parameters. | `protocol_id` |
+
+The key becomes `study_id` + `biospecimen_id` + `individual_id` +
+`exposure_order`. Do not add an `exposure_id`: the composite key names the
+row, and a file reaches its exposures through `biospecimen_id`.
+
+**Co-culture.** Use an `Exposure` row with `exposure_type` co-culture when
+the biospecimens of an experiment differ in the co-culture. When the
+co-culture defines the model, use `parent_model_id` and
+`coculture_configuration` on `Model` (M4).
+
+**Growth factors and media.** The M7 rule "material or test article" says
+when a substance is an `Exposure` and when it is a `Material`.
 
 ISA anchor: a treatment Process with this row as its parameter values, and
 a FactorValue on the Sample. C2M2 anchor: `biosample_substance` (in vitro)
 and `subject_substance` (in vivo).
 
-A sequencing file reaches the Exposure through its `biospecimen_id`. The
-file templates of later assay families (plate readouts, imaging,
-electrophysiology) link to the Exposure with `exposure_id`. Readout files
-do not repeat compound fields.
+Readout files do not hold dose, order or timing. The `exposure_agent` column
+on files is a copy for filters (D47).
 
 ### `ReferenceCompoundSet` (new; global `reference_compound_set_id`)
 
@@ -100,8 +136,10 @@ compound. A single description for the whole set cannot hold this.
 
 ## Checks
 
-Do the standard checks (README section 2). The PR adds four templates. No
-existing template changes.
+Do the standard checks (README section 2). The PR adds three templates. The
+Curator diff of `Exposure` shows only the new optional columns, the new enum
+values, and `biospecimen_id` as optional. Existing `Exposure` rows stay
+valid.
 
 - `control_role` holds only the listed values. A blank value is valid and
   means a test exposure.
@@ -114,12 +152,13 @@ FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
 | NAMHub record | FUSION class | Relation |
 |---|---|---|
 | `TestArticle` | the `agent` of `ndhcc:Exposure` (a `ControlledValue` bound to CHEBI, with `dsstox_id`) | close |
-| `Exposure` | `ndhcc:Exposure`; `ndhcc:Intervention` when `exposure_type` is not chemical | close |
+| `Exposure` | `ndhcc:Exposure` when `exposure_type` is growth factor or cytokine, small molecule or biological agent; `ndhcc:Intervention` for the other types | close |
 | `ReferenceCompoundSet`, `ReferenceCompound` | `ndhcc:ReferenceOrComparator` (a reference chemical set) | broad |
 
 | NAMHub slot | FUSION slot |
 |---|---|
-| `dose` | `dose` |
+| `exposure_agent` | `agent` (close) |
+| `exposure_dose` | `dose` |
 | `exposure_duration` | `duration` |
 | `route_of_administration` | `route` |
 | `vehicle` | `vehicle` |
@@ -135,9 +174,13 @@ FUSION has no `test` value in `ControlKindEnum`. For this reason a blank
    `individual_id`. Curator cannot enforce this. README section 8, question
    1 covers the check.
 2. A mixture (several articles in one exposure) is several Exposure rows
-   with the same biospecimen or individual and the same start offset.
-   Exposures in sequence have different start offsets.
+   with the same biospecimen or individual and the same `exposure_start`.
+   Exposures in sequence have different `exposure_start` values. Each row
+   has its own `exposure_order`.
 
 ## Open questions
 
-None.
+1. Draft PR #28 adds `exposure_role` (test agent, vehicle, positive control)
+   to `Exposure`. It has the same purpose as `control_role`. If PR #28
+   merges, use one slot. Recommendation: keep the name on `main` and use the
+   FUSION values (D37).

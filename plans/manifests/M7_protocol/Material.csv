@@ -1,0 +1,10 @@
+Module,Model,Attribute,Description,Purpose,Source,FUSION (NDHCC),Has Enum,Required
+M7 protocol,Material,material_id,Unique identifier of the material. Global: studies share products.,"Identifies the material. Protocols, models, NAMs, biospecimens and ChIP-seq files link to it.","NAMHub key convention (D11, D44)",none,No,Yes
+M7 protocol,Material,material_name,Name of the product or preparation.,Gives the display name.,schema:name,none,No,Yes
+M7 protocol,Material,material_type,"Type of material: culture medium, medium supplement, growth factor or cytokine, extracellular matrix, hydrogel, scaffold, coating, dissociation reagent, antibody, assay reagent or kit, other.","Classifies the material. Matrix, hydrogel, scaffold and coating are the substrates (D44).",OBI:0000079 (culture medium); ENVO:01001562 (hydrogel); other terms after the OLS check,none,Yes (new enum),Yes
+M7 protocol,Material,description,Free-text description.,Describes the material.,dcterms:description,none,No,No
+M7 protocol,Material,composition,"What the material is made of, for a matrix, a medium or an in-house preparation.",Records the matrix composition (NAMO) and in-house formulations (FDA C.8).,NAMO matrix_composition (close); FDA NAM guidance C.8,close: ndhcc:ModelSystem.matrix_or_scaffold,No,No
+M7 protocol,Material,vendor,Supplier of the material.,Names the supplier.,FDA NAM guidance C.8; schema:manufacturer (close),none,No,No
+M7 protocol,Material,catalog_number,Catalog number of the material.,Identifies the product of the supplier.,FDA NAM guidance C.8; schema:productID,exact: ndhcc:ReagentFacts.catalog_number,No,No
+M7 protocol,Material,lot_number,"Lot of the material, when the study reports it. A different lot is a different row.","Records the lot, because matrices and sera differ between lots.",IAO:0000132 (lot number); ENCODE antibody_lot,exact: ndhcc:ReagentFacts.lot,No,No
+M7 protocol,Material,rrid,"Research Resource Identifier of the material, where one exists.","Identifies the product across studies, mostly for antibodies.",RRID; pattern ^RRID:\S+$,none,No,No

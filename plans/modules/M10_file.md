@@ -1,7 +1,7 @@
 # M10 file: shared File and sequencing templates
 
 **Decisions (README section 4):** D4, D5, D6, D11, D19, D21, D22, D24,
-D25a, D27, D33, D39
+D25a, D27, D33, D39, D44, D45, D47, D51, D52, D53
 
 Other assay families (imaging, plate readouts, mass spectrometry, in silico
 outputs and code, and others) get one plan for each family, after this
@@ -28,21 +28,31 @@ HTAN2 has no IRIs, so NAMHub adds `meaning` and mappings.
 `main` has this class tree:
 
 - `File` (abstract): `study_id`, `filename`, `file_format`, `assay`,
-  `biospecimen_id` (required, multivalued), `md5`.
+  `biospecimen_id` (required, multivalued), `md5`. It also has eight optional
+  context columns that are copied from the records of the file's biospecimens
+  (PR #23, D47): `individual_id`, `model_id`, `species`, `sex`, `tissue`,
+  `cell_line`, `biospecimen_type` and `exposure_agent`. All are multivalued.
 - `Sequencing` (abstract, is_a `File`): `sequencing_platform` and
   `library_layout` (both required), `sequencing_batch_id`,
   `technical_replicate_group`, `protocol_link`.
 - `SequencingLevel1`: `nucleic_acid_source`, `library_preparation_method`,
-  `read_indicator`.
+  `read_indicator` (multivalued), `run_accession` and `experiment_accession`
+  (CURIEs, for example `sra:SRR17797491`; PR #24).
 - `SequencingLevel2`: `genomic_reference` (`GenomicReferenceEnum`, with
   `insdc.gcf` assembly terms), `workflow_name`, `workflow_version`,
   `workflow_link`, `parent_file_id`.
 - `SequencingLevel3and4` (is_a `SequencingLevel2`):
   `workflow_parameters_description`, `matrix_type`.
 - Mixins: `SingleCellMixin` (`cell_total`), `PeakCallingMixin`
-  (`peak_calling_software`).
+  (`peak_calling_software`), and `BulkPeakAssayMixin` (PR #30:
+  `file_content`, and `sequencing_platform` and `library_layout` as required
+  lists, because one file can pool several experiments).
 - Templates: single-cell RNA and ATAC (Levels 1, 2 and 3/4), multiome
-  (Level 3/4), bulk RNA and ATAC (Levels 1, 2 and 3/4), `SupportingFile`.
+  (Level 3/4), bulk RNA and ATAC (Levels 1, 2 and 3/4), bulk ChIP
+  (Level 3/4; PR #30), `SupportingFile`.
+- `BulkChIPSeqLevel3and4` adds `chip_target` (required) and `antibody` (text:
+  vendor, catalog number and lot). `BulkATACSeqLevel3and4` and
+  `BulkChIPSeqLevel3and4` use `BulkPeakAssayMixin` and `PeakCallingMixin`.
 
 `sequencing_platform` holds instrument models (for example Illumina NovaSeq
 6000, `EFO:0008637`). `nucleic_acid_source` holds single cell, single
@@ -69,15 +79,33 @@ the generated files.
 | `File` gains `sha256` (optional, as `md5` is) | C2M2 `sha256` |
 | `File` gains `file_data_type` (optional). The name is not `data_type`, because `main` uses `data_type` for `DataCategoryEnum` (Datasets, NAMPortalDataset, Publications), and one slot name has one range. | EDAM `data:` (C2M2 `data_type`, exact mapping) |
 | `File` gains `compression_format` | EDAM format (C2M2 `compression_format`) |
-| `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
+| `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
+| Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2 (D52). | `read_indicator` is a list (PR #24) |
 | `SequencingLevel1` gains `paired_file_id` (D19) | Same nuclei, other modality. The predicate needs an OLS check. |
 
 A file reaches its individual, NAM, grant and licence through `study_id`,
-`biospecimen_id` and `dataset_id` (M0 key conventions, file sources). Do
-not add columns for these values to `File` (D27). `File.study_id` stays,
+`biospecimen_id` and `dataset_id` (M0 key conventions, file sources). The
+eight context columns on `main` stay as copies for filters (D47). Do not add
+more copies to `File` (D27). `File.study_id` stays,
 because `biospecimen_id` is unique only within a study. The in silico outputs
 family plan adds `in_silico_model_id` to its own templates (M4).
 Sequencing files do not use it.
+
+Sources of the eight context columns (D47):
+
+| File column | Source record |
+|---|---|
+| `individual_id`, `model_id`, `tissue`, `biospecimen_type` | Biospecimen |
+| `species`, `sex` | Individual, through `Biospecimen.individual_id`. When the biospecimen has no `individual_id` (D53), `species` comes from `Model`, and `sex` and `individual_id` are blank |
+| `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45); `Biospecimen.cell_line` when the biospecimen has no `Model` |
+| `exposure_agent` | Exposure, through `biospecimen_id` |
+
+The source record is correct when a copy differs from it. The check in
+README section 8, question 1 compares them. PR 2 adds the source of each
+column to its description. Open question 1 asks who fills the columns.
+
+Before this PR merges, change each `R1&R2` value in the annotated files to
+the two values R1 and R2. Do this as a separate, approved step.
 
 ### PR 3: protocols for every file level (output changes)
 
@@ -93,8 +121,20 @@ library preparation.
 | New `ComputationalProtocol` (is_a `Protocol`, in `modules/protocol.yaml`). `protocol_type` is data transformation (`OBI:0200000`). `protocol_version` is required. | ISA data transformation protocol; Workflow Run Crate |
 | `ComputationalProtocol` gains `analysis_type`: the operation of the protocol | EDAM `operation:` (C2M2 `analysis_type`) |
 | `ComputationalProtocol` gains `software` (multivalued): the name and version of each tool, for example MACS2 2.2.7 | schema.org `SoftwareApplication`; Workflow Run Crate `instrument` |
-| Remove `peak_calling_software` and `PeakCallingMixin` (its only slot) from the ATAC and multiome Level 3/4 templates. The value moves to `software` on the `ComputationalProtocol` row. | — |
+| Remove `peak_calling_software` and `PeakCallingMixin` (its only slot) from the ATAC, ChIP and multiome Level 3/4 templates. The value moves to `software` on the `ComputationalProtocol` row. | — |
 | Remove `workflow_name`, `workflow_version`, `workflow_link` (`SequencingLevel2`) and `workflow_parameters_description` (`SequencingLevel3and4`). Their values move to `protocol_name`, `protocol_version`, `protocol_link` and `parameters_description` on a `ComputationalProtocol` row. | — |
+
+The same PR replaces `antibody` on `BulkChIPSeqLevel3and4` with
+`material_id` (D51):
+
+| Slot | Required | Range | Description | Anchor / FUSION slot |
+|---|---|---|---|---|
+| `material_id` | no | link → Material, multivalued | The antibodies used, one `Material` row for each product and lot (M7). Blank for an input control. | Process `reagents` (close); ENCODE `antibody_lot` |
+
+`chip_target` stays: it gives the target of the assay, not the product.
+Before the PR merges, make one `Material` row with `material_type` antibody
+for each `antibody` value, and map each file to its row. Do this as a
+separate, approved step.
 
 `genomic_reference` stays on the file. It gives the coordinates of the data,
 and one protocol can run against different references.
@@ -117,7 +157,6 @@ ISA models data processing as a process that runs a protocol.
   platform and the instrument model as two fields; M0 PR 2 maps
   `sequencing_platform` to SRA `instrument_model`. Check that the
   annotations leave the Curator JSON unchanged.
-- `ReadIndicatorEnum`: add R3 (10x ATAC barcode read).
 - `SequencingLevel2`: add `genome_annotation_url` (HTAN2; for example the
   GENCODE release file). Do not add `genomic_reference_url`: each
   `GenomicReferenceEnum` value has its assembly accession as `meaning`. Add
@@ -128,6 +167,8 @@ ISA models data processing as a process that runs a protocol.
 
 **Not changed:**
 
+- `run_accession`, `experiment_accession`, `file_content` and `chip_target`
+  stay as they are on `main`. M0 PR 2 adds their anchors.
 - No `suspension_type` slot. `nucleic_acid_source` holds cell or nucleus.
   M0 PR 2 maps its values to CELLxGENE `suspension_type`.
 
@@ -144,6 +185,8 @@ FUSION (NDHCC) LinkML model, version 1.2.0-wave2r4.
 | NAMHub slot | FUSION slot |
 |---|---|
 | `md5` | `sha256` (not exact; only `sha256` maps exact) |
+| `material_id` | Process `reagents` (close) |
+| `file_content` | `file_role` (close) |
 | `sha256` | `sha256` (exact) |
 | `file_format` | `file_format` |
 | `size_in_bytes` | `size_in_bytes` |
@@ -165,6 +208,7 @@ Do the standard checks (README section 2).
 - The `assay` value of a file equals the `assay` of the Assay that the file
   reaches through `dataset_id`. The per-template enum narrowing of `assay`
   stays.
+- Each value of a context column equals a value of its source record (D47).
 
 ## Assumptions
 
@@ -177,4 +221,13 @@ Do the standard checks (README section 2).
 
 ## Open questions
 
-None.
+1. Who fills the eight context columns, and when are they filled again after
+   a source record changes? This question is undecided. No pipeline is
+   planned (D26). Recommendation: the person who annotates the files copies
+   the values from the records, and the D47 check reports each difference.
+2. Draft PR #28 adds ChIP-seq Levels 1 and 2 and spatial transcriptomics
+   templates, `chip_target` on every ChIP-seq level, and lists of platforms
+   and layouts on every aligned or processed file. The lists disagree with
+   the PR 2 change that removes these two slots from Level 2 and above. If
+   PR #28 merges, which rule applies? Recommendation: keep the slots as
+   optional lists only where a file can have no Level 1 file in NAMHub.

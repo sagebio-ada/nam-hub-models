@@ -3,14 +3,21 @@
 These files are the implementation specifications for the NAMHub LinkML
 model refactor. Each module plan gives its scope, starting point, changes,
 PRs, checks, assumptions and open questions. Each plan refers to the
-decisions in section 4 as D1 to D42.
+decisions in section 4 as D1 to D53.
+
+Two files support the plans:
+
+- [BACKGROUND.md](BACKGROUND.md): the sources, the gaps of each standard, the
+  concept map, the provenance relations and the FDA crosswalks.
+- [SCHEMA_CHANGES.md](SCHEMA_CHANGES.md): one row for each schema, with its
+  changes and decisions.
 
 ## 1. Goal
 
 Represent NAMs, experiments, protocols, results, analyses, computational
 models and simulations, provenance and governance in the NAMHub model. The
 model must support experimental reproducibility and the submission of NAM
-data to the FDA. The model starts from the templates of PR #18 and PR #22,
+data to the FDA. The model starts from the templates on `main` (section 5),
 which come from datasets that NAMHub ingests now. The refactor anchors these
 templates to existing standards and extends them.
 
@@ -58,7 +65,7 @@ or a module change, so the plans stand alone:
 |---|---|
 | Context of use as a first-class record; model influence, decision consequence and risk | D38; M9 `ContextOfUse` (model influence, decision consequence), `CredibilityAssessment` (risk). The FDA texts are the source, not proprietary standards |
 | Results are method-qualified rows, never true/false; thresholds are data | D17; M9 `AssessmentResult`, `AcceptanceCriterion` |
-| Source versus modeled descriptors; input versus observed values | D30; M4 `ModelSystem` (`modeled_disease`, `modeled_phenotype`); M6 `tissue`, `cell_type` |
+| Source versus modeled descriptors; input versus observed values | D30; M4 `Model` (`modeled_disease`, `modeled_phenotype`); M6 `tissue`, `cell_type` |
 | A gap has a stated reason | D29 (missing values); M12 `resolution_state` |
 | Per-value evidence: source, location, quoted text, original and normalized value, method, review state | D32; M12 `Assertion` |
 | Curation profiles and how they combine; a run names its resolved specification | D32; M12 `CurationProfile`, `CurationRun` |
@@ -71,8 +78,9 @@ or a module change, so the plans stand alone:
 | The FUSION model is the base model; NAMHub templates are its Curator projection | D33; the table "NAMHub record → FUSION class" below |
 | ISA backbone: Investigation → Study → Assay → Dataset → File | D34; M1 `Investigation`; M2 `Assay` |
 | A NAM is a plan specification that a Study develops; other studies use it through an Assay | D35; M3 `NAMs.study_id`; M2 `Assay.nam_id` |
-| The NAM, its system (model system or device) and its sample are separate records | D36; M4 `ModelSystem`, `MicrophysiologicalDevice`; M6 `Biospecimen` |
+| The NAM, its system (model system or device) and its sample are separate records | D36, D43, D46; M4 `Model`, `Device`; M6 `Biospecimen` |
 | Controlled enum values and a conflict as two assertions | D37; M12 `Assertion` |
+| Reagents of a process, with catalog number and lot | D44; M7 `Material` |
 | Context-of-use elements: decision supported, model influence, decision consequence, biomarker category, use tags | D38; M9 `ContextOfUse` |
 | One Dataset class; one modality-neutral CredibilityAssessment; NAM kind | D39, D40, D41; M2 `NAMPortalDataset`; M9 `CredibilityAssessment`; M3 `nam_kind` |
 
@@ -94,15 +102,16 @@ LinkML namespace):
 | Assay | `ndhcc:Assay` | exact |
 | NAMPortalDataset | `ndhcc:Dataset` | exact |
 | NAMs | `ndhcc:NAM` | exact |
-| ModelSystem | `ndhcc:ModelSystem` | exact |
-| MicrophysiologicalDevice | `ndhcc:Device` | exact |
+| Model | `ndhcc:ModelSystem` | exact |
+| Device | `ndhcc:Device` | exact |
+| Material | `ndhcc:ReagentFacts` | close |
 | InSilicoModel | `ndhcc:Software` | close |
 | Protocol, CultureProtocol, ComputationalProtocol | `ndhcc:ProtocolVersion` (one row is one version) | exact |
 | Individual | `ndhcc:Source` | exact |
 | Diagnosis, IBDDiagnosis, Treatment | `ndhcc:ClinicalObservation` (`observation_kind` diagnosis or therapy) | close |
 | Biospecimen, IBDBiospecimen | `ndhcc:Sample` | exact |
 | TestArticle | the `agent` of `ndhcc:Exposure` (a `ControlledValue` bound to CHEBI, with `dsstox_id`) | close |
-| Exposure | `ndhcc:Exposure`, or `ndhcc:Intervention` when `exposure_type` is not chemical | close |
+| Exposure | `ndhcc:Exposure`, or `ndhcc:Intervention` for a genetic perturbation, a co-culture or a physical stimulation (M8) | close |
 | ReferenceCompoundSet, ReferenceCompound | `ndhcc:ReferenceOrComparator` (a reference chemical set) | broad |
 | ContextOfUse | `ndhcc:ContextOfUse` | exact |
 | AcceptanceCriterion | `ndhcc:AcceptanceCriterion` (`ndhcc:QCThreshold` when scoped to an assay and level) | exact |
@@ -127,6 +136,32 @@ The plans differ from FUSION in these places:
   (M12), not an inlined FUSION `ControlledValue`.
 - The plans do not use the ASME V&V 40 framing (source rule). The FDA
   CDRH 2023 guidance gives the same concepts.
+
+### What NAMs and models reference
+
+A NAM and a model must name the protocols, cell lines, devices and materials
+that define them, with their derivation and context of use. Each is a
+record, and each link is stored once (D27):
+
+| Metadata | Record | Link on `Model` | Link on `NAMs` |
+|---|---|---|---|
+| Protocols | `Protocol`, `CultureProtocol`, `ComputationalProtocol` (M7, M4, M10) | `protocol_id` | `protocol_id` |
+| Cell line | A `Model` row with `model_type` cell line (M4, D45) | `parent_model_id` | Through `model_id` |
+| Devices | `Device` (M4, D46) | `device_id` | `device_id` |
+| Materials | `Material` (M7, D44) | `material_id`; the materials that a protocol uses are on the protocol | `material_id` |
+| Substrates | No separate record. A matrix, hydrogel, scaffold or coating is a `Material`. A membrane or a surface of a device is on `Device` (D44) | As above | As above |
+| Derivation | — | `parent_model_id`; `study_id` and `individual_id` (donor, D49); `protocol_id` (method) | `parent_nam_id`, `component_nam_id`, `previous_version_nam_id` |
+| Context of use | `ContextOfUse` (M9) | Through the NAM. `Assay` names the model and the context of use together (M2) | `ContextOfUse.nam_id` (stored on the context of use) |
+| Software | `InSilicoModel` (M4) | — | `InSilicoModel.nam_id` |
+
+A NAM names a device or a material only when none of its models or protocols
+names it. For example, an in chemico NAM has no model, so it names its
+substrate and plate itself.
+
+Two other records also link to `Material`:
+
+- `Biospecimen.material_id` names the lots that the biospecimen used (D50).
+- `material_id` on the ChIP-seq files names the antibodies (D51).
 
 ## 2. Rules for every plan
 
@@ -168,7 +203,7 @@ The plans differ from FUSION in these places:
   it. Other records reach it through key columns. Do not add a column that
   repeats a value that a key already reaches. Store a property of an enum
   value (for example the platform of an instrument model) once, on the enum
-  value.
+  value. The only exception is the eight copies on files (D47).
 - **Keys and links.** M0 PR 2 gives the key conventions. In summary:
   - Store each relation once, on the dependent row. Do not add the reverse
     link. Example: `Assay.nam_id` links an assay to a NAM. NAMs has no
@@ -235,7 +270,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | ID | Decision | Reason |
 |---|---|---|
 | D1 | **Done.** PR #18 and PR #22 merged with the review fixes, as version 4.0.0 (17 November 2026). | Datasets in ingestion use these templates now. The fixes removed and changed columns, so the version is a major version. |
-| D2 | In vitro model instances are Biospecimen rows. Microphysiological device types are a separate record. Model system types are `ModelSystem` records (D36). The FDA C.5 fields that describe the type move to `ModelSystem`. The instance fields stay on Biospecimen as optional columns. | `main` and CELLxGENE (`tissue_type`) record models as samples. One device type serves many biospecimens. |
+| D2 | In vitro model instances are Biospecimen rows. Device types are a separate record (D46). `Model` holds what is the same for every instance of a model (D43). The FDA C.5 fields that describe the type are on `Model`. The instance fields stay on Biospecimen as optional columns. | `main` and CELLxGENE (`tissue_type`) record models as samples. One device type serves many biospecimens. |
 | D3 | File-to-file and NAM-to-NAM links are key columns. Submitters do not enter process nodes. | Flat Curator templates cannot hold a process graph. Keys agree with C2M2 and HTAN2. |
 | D4 | Keep the key names on `main` (`<entity>_id`), and use the same form for new templates. One generic `parent_file_id`, not one key for each level. | The names work as primary and foreign keys. They agree with C2M2 and HTAN2 (`HTAN_PARENT_ID`). Submitters use them now. |
 | D5 | Assays: OBI term as `meaning`, with BAO terms as `exact_mappings`. | C2M2 uses OBI. FAIRshake metric 10 asks for BAO. |
@@ -244,7 +279,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D8 | Required FDA fields: only the minimum set in the M4, M8 and M9 plans. All other FDA fields are optional. Change this when contributors give feedback. | The FDA guidances are not binding. |
 | D9 | Credibility of models: FDA guidance is the primary source (CDRH 2023 for mechanistic models, CDER 2025 AI draft for data-driven models, the FDA NAM guidance for all NAMs). OECD documents are secondary sources for points that the FDA guidance does not cover: the (Q)SAR validation principles and the (Q)SAR Assessment Framework, GIVIMP (GD 286), GD 211, the test guidelines and the GLP principles. Explainability is optional free text. | Source rule: the OECD documents are free to read in full. They give modality-specific detail (in vitro methods, (Q)SAR) that the FDA guidance does not. The FDA–EMA principles 7 and 10 ask for explainability. |
 | D10 | Animal comparator data is in scope. Animals are Individuals of a non-human species with `strain` and `genotype`. | The FDA NAM guidance compares NAMs with animal studies. `main` already records animals this way. |
-| D11 | IDs: study-scoped (`study_id` + local ID, for example `assay_id`) for records; global for catalog entries that cross studies, as `nam_id`, `investigation_id` and `model_system_id` are. M0 open question 1 confirms the scope of the other catalog IDs. | Agrees with C2M2. No renumbering of existing records. |
+| D11 | IDs: study-scoped (`study_id` + local ID, for example `assay_id`) for records; global for catalog entries that cross studies, as `nam_id`, `model_id` and `investigation_id` are. M0 open question 1 confirms the scope of the other catalog IDs. | Agrees with C2M2. No renumbering of existing records. |
 | D12 | NAMHub will host controlled-access data. | Needs the access-requirement record (M11). |
 | D13 | FAIRsharing registration and program name: on hold. | — |
 | D14 | One implementation plan for each module. No provenance build is planned, and no module plan depends on one. | Small, reviewable PRs. |
@@ -261,51 +296,88 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D25a | File IDs are Synapse IDs, made automatically on upload. Submitters do not assign file IDs. | Synapse makes IDs for all entities. |
 | D25b | `timepoint` becomes a label plus a numeric offset, a UO unit and a reference event. | Timepoints become comparable across studies. |
 | D26 | No pipeline. Every value that an FDA or FAIR check needs is in the Curator metadata. A value reached through a key column counts as present. The FAIRshake rubric is a checklist of fields for the Curator metadata. | No pipeline for derived values is planned. Validation reads the Curator metadata. |
-| D27 | Normalize. Store each value once, on the record that owns it. Other records reach it through keys. | One source for each value. Copies cannot disagree. |
+| D27 | Normalize. Store each value once, on the record that owns it. Other records reach it through keys. | One source for each value. Copies cannot disagree. D47 is the one exception. |
 | D28 | The metadata licence is stored on Studies, one value for each study (`metadata_license`, M1). | The metadata of a study usually has one licence. Every record reaches it through `study_id` (D27). |
 | D29 | One shared set of missing values: not reported (`NCIT:C43234`), not collected (`GENEPIO:0001620`), not applicable (`NCIT:C48660`), unknown (`NCIT:C17998`). An enum that needs a missing value uses only values from this set. Each enum lists them itself (section 3). | A required field never forces an invented value. The reason for a gap stays visible. The set follows the INSDC missing-value terms. |
-| D30 | Keep source and modeled descriptors apart. Individual and source Biospecimen rows give where material came from (species, tissue, donor diagnosis). `ModelSystem` gives what a model represents (`species`, `tissue`, `cell_type`, `modeled_disease`, `modeled_phenotype`). A model Biospecimen row reaches them through `model_system_id`. | An iPSC-derived liver organoid has skin as its origin and liver as its modeled tissue. The donor diagnosis is not the modeled disease. |
+| D30 | Keep source and modeled descriptors apart. Individual and source Biospecimen rows give where material came from (species, tissue, donor diagnosis). `Model` gives what a model represents (`species`, `tissue`, `cell_type`, `modeled_disease`, `modeled_phenotype`). A model Biospecimen row reaches them through `model_id`. | An iPSC-derived liver organoid has skin as its origin and liver as its modeled tissue. The donor diagnosis is not the modeled disease. |
 | D31 | Record every mapping to another model or ontology (NAMO, C2M2, HTAN2, CELLxGENE, the FUSION knowledge base model, enum terms) in `docs/mappings.sssom.tsv`, with its relation, justification, confidence, review state and the pinned version of the target. The schema holds the CURIE; the SSSOM row holds why. A NAMO mapping is `skos:exactMatch` only when a reviewer accepts that the definitions agree. | One machine-readable place for the reason and the review state of each mapping. SSSOM is the standard table format for mappings. |
 | D32 | Record the evidence for metadata values in the model (M12): one `Assertion` row for each value (source, location, quoted text, original and normalized value, method, review state), one `CurationRun` row for each extraction or curation run, and `CurationProfile` rows for the extraction rules and how they combine. | Curator and Curie extract metadata from source documents, and the metadata goes to the FUSION knowledge base, which keeps evidence for each value. Without these records the evidence is lost before submission (D26). |
 | D33 | The FUSION (NDHCC) LinkML model is the base model. The NAMHub templates are its Curator projection. Each NAMHub class and slot gets an `exact_mappings`, `close_mappings` or `broad_mappings` CURIE to the NDHCC class or slot that it projects, at the pinned version. Start from the slot mappings of the FUSION Curator projection (release 1.1.0), which maps 80 of the 85 slots on `main`. The SSSOM row holds the reason (D31). Where NDHCC uses an ISA, OBI or IAO IRI for a class, the NAMHub class uses the same IRI. | NAMHub builds on FUSION and does not replace it. The knowledge base then reads the templates without a second model. |
 | D34 | Use the ISA backbone of FUSION: Investigation → Study → Assay → Dataset → File. Add `Investigation` (M1, global `investigation_id`) and `Assay` (M2, study-scoped `assay_id`). | In FUSION the Assay is the hub: it realizes one NAM in one Study, runs on the NAM's systems, carries the context of use, and produces the datasets. NAMHub had these links on three records. |
 | D35 | A NAM is a separate record that one Study develops (FUSION `developed_by_study`). `NAMs.study_id` is required and means "the study that develops this NAM". Other studies use a NAM through `Assay.nam_id`. `nam_id` stays global. | FUSION keeps NAM (a plan specification, IAO:0000104) apart from Study (OBI:0000066) and keys each NAM by its developing study. |
-| D36 | Model system types are `ModelSystem` records (M4, global `model_system_id`). They hold the type-level descriptors: species, tissue, cell type, modeled disease and phenotype, organization level, cell source, 3D architecture, co-culture configuration, vendor and catalog number. NAMs link to them with `model_system_id` and to device types with `device_id` (FUSION `uses_system`). A model Biospecimen row is a physical instance and links to its type with `model_system_id`. | FUSION separates the NAM, the NAM system (ModelSystem or Device) and the Sample. One system type serves many NAMs and many specimens (D27). |
+| D36 | The NAM, the system that it uses and the sample are separate records. D43 gives the record for the system: `Model` replaces the planned `ModelSystem`. It holds the type-level descriptors: species, tissue, cell type, modeled disease and phenotype, organization level, cell source, 3D architecture, co-culture configuration, vendor and catalog number. NAMs link to models with `model_id` and to device types with `device_id` (FUSION `uses_system`). A model Biospecimen row is a physical instance and links to its model with `model_id`. | FUSION separates the NAM, the NAM system (ModelSystem or Device) and the Sample. One model serves many NAMs and many specimens (D27). |
 | D37 | Use the FUSION enum values verbatim for `resolution_state`, `review_state`, `planning_state`, assessment `status`, `control_role` (FUSION ControlKindEnum) and `confidence` (FUSION MappingConfidenceEnum). Model a conflict the FUSION way: two `Assertion` rows plus a check finding, not a value. FUSION missing-value tokens (`not_stated`, `not_assessed`, `not_applicable`) map to the D29 set in SSSOM; NAMHub enums keep the D29 values. | The values then need no crosswalk. D29 stays the one missing-value rule. |
 | D38 | Use the FUSION context-of-use elements. `ContextOfUse` gains `decision_supported`, `model_influence` and `decision_consequence` (moved from `CredibilityAssessment`, FUSION `DecisionSupported`), `biomarker_category` (FDA-NIH BEST) and `use_tags` (FUSION UseTagEnum, the 11 values of the pinned version). `cou_category` (FDA NAM guidance A) stays. `CredibilityAssessment` keeps `model_risk` and its rationale (FUSION `ModelRisk`). | Model influence and decision consequence depend only on the context of use (FDA CDRH 2023). FUSION records them there. Both tag sets give a 1:1 map to FUSION and keep the FDA examples. |
 | D39 | `NAMPortalDataset` is the only dataset record (FUSION has one Dataset class). The `Datasets` table (syn75404713) is retired, or kept only as a portal view generated from the Dataset entities, after a check of which portal pages read it. Every dataset, external datasets too, gets a Synapse Dataset entity. | The two records repeated title, description, study, format, DOI, access type, repository, external link and data type (D27). |
 | D40 | One credibility record. `ValidationAssessment` folds into `CredibilityAssessment` (FUSION has one modality-neutral CredibilityAssessment with modality subtypes). Comparator data is recorded only on `CredibilityEvidence`. This replaces D20: `comparator_dataset_id` is removed from the dataset record. | One record for each NAM, context of use and framework. FUSION records the comparator with the evidence. |
 | D41 | NAM classification uses the FUSION form: `nam_kind` (FUSION NAMKindEnum, required) and `namo_id` (kept from `main`; FUSION `namo_term`). `namo_class` and `namo_category` are removed, because NAMO gives them from `namo_id`. The M3 `nam_type` enum is not added. | Fewer slots, and the values map 1:1 to FUSION. |
 | D42 | The Biolink Model (release 4.4.6) is a secondary mapping target. It is not imported and does not change any template structure; FUSION stays the base model (D33). (a) Map the NAMHub records and the entity enums to Biolink classes in SSSOM (D31), with the relation and the pinned release (M0). (b) M12 `Assertion.value_origin` is replaced by `knowledge_level`, and M12 `CurationRun.run_method` by `agent_type`. Both use the Biolink enum values verbatim (KnowledgeLevelEnum, AgentTypeEnum); `not_provided` maps to the D29 set in SSSOM and the enums keep the D29 values (as D37). `assertion_method` stays on ECO (FUSION). | Biolink-based knowledge graphs can read NAMHub and FUSION data with no extra crosswalk. `value_origin` and `run_method` were NAMHub-minted; the Biolink Knowledge Level and Agent Type standard is a released, external anchor for the same ideas, and it names text-mining and data-analysis agents. |
+| D43 | One record for models: extend `Model` from `main` (PR #23), with its name and `model_id`. Do not add `ModelSystem`. | `Model` is already a global record for each in vitro model, and Biospecimen and every file link to it. A second record would repeat most of its slots, and submitters would fill two similar records. |
+| D44 | Add one `Material` record (M7, global `material_id`) for non-cellular products and preparations: media, supplements, growth factors, matrices, hydrogels, scaffolds, coatings, antibodies, kits. It holds the type, vendor, catalog number, lot, RRID and composition. Protocols, models and NAMs link to it. Substrates are `Material` types, not a separate record. | FDA C.8 asks for these inputs, and free text does not hold the vendor, catalog number or lot. A substrate that is added is a material, and a substrate that is part of a device is on `Device`. A third record would make submitters choose between two correct places. |
+| D45 | Each cell line is one `Model` row with `model_type` cell line. Models made from the line name it in `parent_model_id`. There is no `CellLine` record. | `Model` on `main` already holds the cell line name, the Cellosaurus ID and the donor. One row for each line stores them once and connects every model made from the line, across studies. |
+| D46 | One `Device` record (M4, global `device_id`) for all engineered devices that host a model, with a `device_type`. It replaces the planned `MicrophysiologicalDevice`. Instruments that only measure are not devices. | Plates, inserts, electrode arrays and bioreactors also host models, and FDA C.9 concerns apply to them. FUSION has one `Device` class. |
+| D47 | Exception to D27: the files hold copies of eight values of their biospecimens (`individual_id`, `model_id`, `species`, `sex`, `tissue`, `cell_line`, `biospecimen_type`, `exposure_agent`), as on `main` (PR #23). The source record is correct when a copy differs. A check compares them. No other copies are added. | Synapse Datasets filter only on the annotations of their files. MC2, AD, NF and ELITE copy such values onto files for the same reason. |
+| D48 | Extend `Exposure` from `main` (PR #23), with its slot names and its composite key. Do not add an `exposure_id`. `TestArticle` is an optional link from it. | The template is in use. Its slots match FDA C.1, and its key names each row. |
+| D49 | Add an optional `study_id` to `Model`. It names the study whose Individual record holds the donor. Make `individual_id` on `Model` optional. `model_id` stays global. | `individual_id` is unique only within a study, so the link was ambiguous without a study. A pooled, commercial or co-culture model can have several donors or no known donor. |
+| D50 | Add an optional, multivalued `material_id` to Biospecimen. It names lot-specific `Material` rows, when a study reports lots. | Many biospecimens share a model and a protocol, so those records cannot name the lot of each biospecimen. Lots of matrices and sera differ. |
+| D51 | Replace the text slot `antibody` on the ChIP-seq files (PR #30) with `material_id`. | `antibody` holds the vendor, catalog number and lot in one text value. A `Material` row holds them in separate slots, once for all files (D27, D44). |
+| D52 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2. | `read_indicator` is a list since PR #24. Two ways to record one fact make searches incomplete. |
+| D53 | Make `individual_id` on Biospecimen optional when the row names a `model_id`. Each Biospecimen row has an `individual_id`, a `model_id` or both. | A biospecimen of a pooled or commercial model can have no single known donor (D49). A required value would force an invented Individual row. |
 
 ## 5. Starting point
 
-Every module plan starts from `main` at commit `cb4206a` (version 4.0.0).
-This commit includes PR #18 and PR #22 with the fixes from their reviews:
+Every module plan starts from `main` at commit `380327d` (version 4.2.0),
+plus three approved PRs that are not merged yet. The plans treat these three
+PRs as part of `main`.
 
-- [PR #18 review](https://github.com/sagebio-ada/nam-hub-models/pull/18#pullrequestreview-5929310530)
-- [PR #22 review](https://github.com/sagebio-ada/nam-hub-models/pull/22#pullrequestreview-5929311249)
-- `docs/pr18_enum_terms.md` gives the enum terms and the DUO and license
-  enums.
+| PR | State (23 December 2026) | Content | Modules |
+|---|---|---|---|
+| [#18](https://github.com/sagebio-ada/nam-hub-models/pull/18), [#22](https://github.com/sagebio-ada/nam-hub-models/pull/22) | Merged (4.0.0) | Record, sequencing and dataset templates | All |
+| [#23](https://github.com/sagebio-ada/nam-hub-models/pull/23) | Merged (4.1.0) | `Model`, `Exposure`, `model_id` on Biospecimen, context columns on files | M4, M6, M8, M10 |
+| [#24](https://github.com/sagebio-ada/nam-hub-models/pull/24) | Merged (4.1.0) | Accessions, `sra` format, `read_indicator` as a list, `not_reported` library preparation | M6, M10 |
+| [#26](https://github.com/sagebio-ada/nam-hub-models/pull/26) | Merged (4.2.0) | Tissue, cell type, platform, funder and disease focus values | M0, M1, M6 |
+| [#19](https://github.com/sagebio-ada/nam-hub-models/pull/19) | Approved, open | Publications fields | M0, M1 |
+| [#27](https://github.com/sagebio-ada/nam-hub-models/pull/27) | Approved, open | Generated Landscape dictionary | M0, M1 |
+| [#30](https://github.com/sagebio-ada/nam-hub-models/pull/30) | Approved, open (4.3.0) | Bulk ChIP-seq Level 3/4, `file_content`, pooled platforms and layouts | M10 |
 
-Each plan describes the parts of `main` that it changes. If `main` changes
-before a module PR starts (for example, PR #19 merges), the PR starts from
-the latest `main`.
+Two of the open PRs conflict with `main`. Resolve these points when they
+merge:
+
+- **PR #30:** `SequencingPlatformEnum` has four of its values already
+  (NextSeq 550, HiSeq 2000, HiSeq 2500 and Ion Torrent Proton). Git marks
+  only a part of the repeated values as a conflict. A repeated key makes the
+  schema fail to load.
+- **PR #19:** `TissueEnum` has 21 of its values already. Two have a
+  different term: hippocampus (`UBERON:0001954` on `main`, `UBERON:0002421`
+  in the PR) and skin (`UBERON:0000014` on `main`, `UBERON:0002097` in the
+  PR). `UBERON:0000014` is "zone of skin" and `UBERON:0002097` is "skin of
+  body", so select one term for each value. Some new values are near values
+  on `main`: cardiac muscle tissue (heart muscle) and bone tissue (bone).
+
+Draft PRs are not part of the starting point:
+
+- **#28** changes Biospecimen, Exposure and the sequencing templates. M4, M6,
+  M8 and M10 list the points where it touches the plans.
+- **#29** adds values to `DiagnosisEnum`. It agrees with M5.
+
+If `main` changes before a module PR starts, the PR starts from the latest
+`main`.
 
 ## 6. Status
 
 | Module | Plan | Status |
 |---|---|---|
-| PR #18 and PR #22 | — | Merged (D1) |
+| PRs #18, #22, #23, #24, #26 | — | Merged (section 5) |
+| PRs #19, #27, #30 | — | Approved, not merged (section 5) |
 | M0 core: module split, anchors, key conventions, FAIR field map | [M0_core.md](M0_core.md) | Ready |
 | M1 program: Investigation, Studies, People, Grants, Publications, Landscape | [M1_program.md](M1_program.md) | Ready |
 | M2 assay and dataset: Assay, NAMPortalDataset (`Datasets` retired, D39) | [M2_dataset.md](M2_dataset.md) | Ready |
 | M3 NAM catalog | [M3_nam.md](M3_nam.md) | Ready |
-| M4 model: ModelSystem, culture protocols, devices, in silico models | [M4_model.md](M4_model.md) | Ready |
+| M4 model: Model, cell lines, culture protocols, devices, in silico models | [M4_model.md](M4_model.md) | Ready |
 | M5 individual: Individual, Diagnosis, Treatment | [M5_individual.md](M5_individual.md) | Ready |
 | M6 biospecimen | [M6_biospecimen.md](M6_biospecimen.md) | Ready |
-| M7 protocol | [M7_protocol.md](M7_protocol.md) | Ready |
-| M8 exposure: TestArticle, Exposure, ReferenceCompoundSet, ReferenceCompound | [M8_exposure.md](M8_exposure.md) | Ready |
+| M7 protocol: Protocol, Material | [M7_protocol.md](M7_protocol.md) | Ready |
+| M8 exposure: Exposure, TestArticle, ReferenceCompoundSet, ReferenceCompound | [M8_exposure.md](M8_exposure.md) | Ready |
 | M9 validation: context of use, credibility (`ValidationAssessment` folded in, D40), results | [M9_validation.md](M9_validation.md) | Ready |
 | M10 file: shared File and sequencing templates | [M10_file.md](M10_file.md) | Ready |
 | M10 further assay families: imaging, plate readouts, mass spectrometry, in silico outputs and code (`SoftwareArtifact`), and others | — | Not started. One plan for each family, after M10 |
@@ -316,15 +388,16 @@ the latest `main`.
 ## 7. Order
 
 1. M0 PR 1 (module split), then M0 PR 2 (decision log and anchors).
-2. M7 adds the `Protocol` record, which M3, M4, M6, M8 and M10 link to.
+2. M7 adds the `Material` record and then the `Protocol` record. M3, M4, M6,
+   M8 and M10 link to them.
 3. M5, M6 and M10 change the existing sequencing and record templates.
 4. M1, M11 and M12 are small and independent. M12 needs the M0
    mappings file (D31). M1 adds `Investigation`, which Studies links to.
-5. M3 and M4 change the NAMs table and add model records. M4 PR 1a adds
-   `ModelSystem` first, because NAMs and Biospecimen link to it. M4 PR 1
+5. M3 and M4 change the NAMs table and add model records. M4 PR 1a
+   extends `Model` first, because NAMs and Assay link to it. M4 PR 1
    (Biospecimen fields) starts after M6.
 6. M2 adds `Assay`. M2 follows M1, M3 and M4 PR 1a, because Assay links to
-   Studies, NAMs and ModelSystem. `Assay.context_of_use_id` is a key
+   Studies, NAMs and Model. `Assay.context_of_use_id` is a key
    column from the start; its link check starts when M9 PR 1 adds
    `ContextOfUse`.
 7. M8 follows M4 and M5.
@@ -338,13 +411,16 @@ the latest `main`.
    **(i) Rules about one record.** LinkML can state them, and
    `linkml-validate` enforces them (section 3):
    - M4: on a source row (cell line, primary cells), `cell_source_type`
-     (on its `ModelSystem`) and one of `lot_number` or `catalog_number`
+     (on its `Model`) and one of `lot_number` or `catalog_number`
      (D8).
    - M4: the data-driven fields of `InSilicoModel` when `model_form` is
      data-driven or hybrid.
+   - M4: a row of `Model` with `cell_line` or `cellosaurus_id` has
+     `model_type` cell line (D45).
+   - M4: a row of `Model` with an `individual_id` has a `study_id` (D49).
+   - M6: each Biospecimen row has an `individual_id` or a `model_id` (D53).
    - M8: each Exposure row names exactly one of `biospecimen_id` and
-     `individual_id`, and names a `test_article_id` unless
-     `exposure_type` is physical stimulation.
+     `individual_id`.
    - M9: an `AssessmentResult` has `result_value` or `value_text`, and has
      `outcome` when it names a criterion.
 
@@ -352,14 +428,22 @@ the latest `main`.
    validators do not check them (section 3):
    - Every key link names an existing row (`study_id`, `individual_id`,
      `biospecimen_id`, `parent_biospecimen_id`, `dataset_id`, `nam_id`,
-     `investigation_id`, `assay_id`, `model_system_id`,
-     `protocol_id`, `device_id`, `test_article_id`,
+     `investigation_id`, `assay_id`, `model_id`, `parent_model_id`,
+     `protocol_id`, `material_id`, `device_id`, `test_article_id`,
      `reference_compound_set_id`, `access_requirement_id`,
      `context_of_use_id`, `parent_file_id` when it is a Synapse ID). D26
      counts values reached through keys as present, so a broken link is
      missing data.
+   - M4: the `study_id` and `individual_id` of a `Model` row together name
+     an existing Individual row (D49).
+   - M6: each `Material` row that a Biospecimen names has a `lot_number`
+     (D50).
    - No identifier names two different rows in one study, and no global
      identifier names two different rows.
+   - D47: each context value on a file equals a value of its source record
+     (M10).
+   - M8: `exposure_agent` equals the `test_article_name` of the row that
+     `test_article_id` names.
    - M12: each `Assertion` names an existing record and field, its `value`
      equals the value in that record, and a computed value names a
      protocol.
@@ -396,6 +480,9 @@ the latest `main`.
    organization of its investigation loses that value. Keep an optional
    `Studies.institution` for that case? Recommendation: no. Record it in
    People (`institution` of the study leads).
-3. **Animal models (M4).** Is `ModelSystem` also the record for an in vivo
+3. **Animal models (M4).** Is `Model` also the record for an in vivo
    animal model type (strain, genotype), or do animals stay only on
    Individual (D10)? Recommendation: animals stay on Individual.
+4. **Context columns on files (M10, D47).** Who fills the eight copied
+   columns, and when are they filled again after a source record changes?
+   M10 open question 1 gives the options. This question is undecided.

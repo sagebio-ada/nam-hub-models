@@ -1,6 +1,6 @@
 # M2 assay and dataset: Assay and NAMPortalDataset
 
-**Decisions (README section 4):** D4, D11, D25a, D26, D27, D33, D34, D39, D40
+**Decisions (README section 4):** D4, D11, D25a, D26, D27, D33, D34, D39, D40, D43, D46
 
 ## Scope
 
@@ -59,8 +59,8 @@ with the same meaning. `class_uri` `OBI:0000070`. Exact mappings:
 | `context_of_use_id` | no | link → ContextOfUse | The context of use that the assay serves. | `context_of_use` |
 | `assay` | yes | `AssayEnum` (existing slot; OBI `meaning`, D5) | The assay technology. Moved from Datasets. | `technology_type` |
 | `species` | yes | `SpeciesEnum`, multivalued (existing slot) | Species of the material that the assay measures. Moved from Datasets. | `species` |
-| `model_system_id` | no | multivalued; link → ModelSystem | The model system types that the assay runs on. | `runs_on` |
-| `device_id` | no | multivalued; link → MicrophysiologicalDevice | The device types that the assay runs on. | `runs_on` |
+| `model_id` | no | multivalued; link → Model | The models that the assay runs on. | `runs_on` |
+| `device_id` | no | multivalued; link → Device | The device types that the assay runs on. | `runs_on` |
 | `landscape_id` | no | link → Landscape (existing slot) | The Landscape plan row that the assay fulfils. | Assay `landscape_id` |
 
 The Assay has no protocol slot. Each Level 1 file and each Biospecimen row

@@ -34,6 +34,12 @@ the existing slots.
 - `funding_agency` has a close mapping to the PR #22 `funder` slot.
   `FunderEnum` gives each funder its ROR ID as `meaning`.
 - `disease_focus` uses `DiseaseFocusEnum`, with MONDO, EFO and NCIT terms.
+- `FunderEnum` has three values. PR #26 added NCI.
+- Publications (PR #19) has `abstract`, `tissue` (`TissueEnum`),
+  `dataset_alias` (accessions of the datasets made for the publication) and
+  `publication_accessibility` (open access or restricted access). PR #19
+  removed `data_type` and `synapse_entity_id`. The live table syn75404744
+  has the same column names.
 
 ## Changes
 
@@ -100,6 +106,9 @@ file of the study. Studies reaches the institution through
   - `institution` becomes an enum on Investigation and People.
   - `funding_agency` becomes an enum on Grants.
 - The prefix of each `landscape_id` is an `investigation_id`.
+- Publications does not change in this module.
+- Generate `docs/landscape-dictionary.md` again (`just gen-landscape-dict`,
+  PR #27) when a PR changes an enum that Landscape uses.
 
 ## Assumptions
 
@@ -112,9 +121,10 @@ file of the study. Studies reaches the institution through
 
 ## Open questions
 
-1. PR #19 updates the Publications fields. PR #22 had a public review. PR #19
-   has none. Build on PR #19 after it merges, or review it against these
-   rules first?
+1. `Publications.dataset_alias` holds accessions of datasets. NAMHub gives
+   every dataset a Synapse Dataset entity (D39). Must `dataset_alias` become
+   a link to that entity? Recommendation: no. Keep the accession. It also
+   names datasets that NAMHub does not hold.
 2. `nams_tech_focus` on Studies is free text. Bind it to the `nam_kind`
    enum (M3, D41)? This changes live table values. This plan leaves it out
    until approved.

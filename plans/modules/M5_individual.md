@@ -41,7 +41,7 @@ One PR. The Curator output changes (major version: a value changes).
 | `ethnicity` | Bind to an enum, with the D29 missing values. | NCIT terms for the OMB categories (see open question 1) |
 | `reported_ancestry` | Bind to an enum, with the D29 missing values. Add values for each dataset. | HANCESTRO |
 | `DiagnosisEnum` | Keep the generic name. Add values for each dataset, as `TissueEnum` does. Move the IBD-only usage guidance out of the descriptions. Reason: a generic enum must not carry guidance for one disease. M3 reuses the enum for `modeled_disease`; `diagnosis` keeps the donor role (D30). | MONDO; healthy control stays NCIT |
-| `therapeutic_drug_level_unit` | Change from free text to a new `ConcentrationUnitEnum`. M8 reuses this enum for doses. | UO (for example microgram per milliliter) |
+| `therapeutic_drug_level_unit` | Change from free text to a new `ConcentrationUnitEnum`. Use the same value names as the concentration values of `DoseUnitEnum` (PR #23). It is a separate enum, because a drug level has no unit such as MOI or milligram per kilogram. | UO (for example microgram per milliliter) |
 | `TherapeuticResponseEnum` | Record the values as NAMHub-minted in the decision log. | — |
 | `TherapeuticAgentEnum` | Make it the shared agent vocabulary. M8 `TestArticle` uses it again (see open question 4). Add CHEBI and PubChem `exact_mappings` where they exist. | NCIT (on `main`), CHEBI |
 | Treatment descriptions | Move usage guidance (for example "add agents as datasets need them") to the decision log. | — |

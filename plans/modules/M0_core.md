@@ -1,7 +1,7 @@
 # M0 core: module split, anchors, key conventions
 
 **Decisions (README section 4):** D3, D4, D6, D11, D13, D25a, D26, D27, D28,
-D29, D30, D31, D34, D36, D39, D42
+D29, D30, D31, D34, D36, D39, D42, D43, D47
 
 ## Scope
 
@@ -14,13 +14,19 @@ D29, D30, D31, D34, D36, D39, D42
 
 ## Starting point
 
-`main` at `cb4206a`, version 4.0.0 (README section 5):
+`main` at `380327d`, version 4.2.0, plus the approved PRs #19, #27 and #30
+(README section 5):
 
-- `src/namhub/schema/namhub.yaml` holds 27 templates, 7 abstract classes and
+- `src/namhub/schema/namhub.yaml` holds 30 templates, 8 abstract classes and
   mixins, and all slots.
-- `enums.yaml` holds 49 enums with 700 values. 181 values have a `meaning`.
+- `enums.yaml` holds 55 enums with 895 values. 342 values have a `meaning`.
+  (`main` alone has 29 templates, and 51 enums with 869 values.)
   `docs/pr18_enum_terms.md` gives the terms of the PR #18 and PR #22 enums.
-- No class has a `class_uri`. No slot has a `slot_uri`. 15 slots have
+  `docs/enum_value_additions_4.2.0.md` gives the terms of the values that
+  PR #26 added.
+- `just gen-landscape-dict` makes `docs/landscape-dictionary.md` from the
+  schema (PR #27).
+- No class has a `class_uri`. No slot has a `slot_uri`. 16 slots have
   `exact_mappings` or `close_mappings` to an equivalent NAMHub slot (for
   example `measurement_technique` = `assay`).
 - Keys use the form `<entity>_id`:
@@ -28,8 +34,11 @@ D29, D30, D31, D34, D36, D39, D42
     `<entity>_id`.
   - Diagnosis: `study_id` + `individual_id` + `diagnosis`.
   - Treatment: `study_id` + `individual_id` + `therapeutic_agent`.
+  - Exposure: `study_id` + `biospecimen_id` + `exposure_order`.
   - `nam_id` is the global key of NAMs. Datasets, NAMPortalDataset and
     Publications link to it.
+  - `model_id` is the global key of Model. Biospecimen and the files link to
+    it.
   - Files have no ID slot. Curator annotates the Synapse entity.
     `parent_file_id` accepts a Synapse ID, a CURIE or a URL.
 - ID titles use the form "{Term} ID" (for example "Study ID").
@@ -51,12 +60,15 @@ src/namhub/schema/
     nam.yaml           # M3: NAMs
     individual.yaml    # M5: Individual, Diagnosis, Treatment
     biospecimen.yaml   # M6: Biospecimen
+    model.yaml         # M4: Model
+    exposure.yaml      # M8: Exposure
     file.yaml          # M10: File, SupportingFile, Sequencing*, mixins, assay templates
     ext_ibd.yaml       # IBDDiagnosis (moved here unchanged)
 ```
 
-Later plans add `modules/model.yaml` (M4), `modules/exposure.yaml` (M8) and
-`modules/governance.yaml` (M11).
+Later plans add `modules/material.yaml` and `modules/protocol.yaml` (M7),
+`modules/validation.yaml` (M9), `modules/governance.yaml` (M11) and
+`modules/provenance.yaml` (M12).
 
 - Put a slot that more than one module uses in `core.yaml`.
 - Put a slot that one module uses in that module.
@@ -98,6 +110,8 @@ Classes:
 | Diagnosis | C2M2 `subject_disease`; GDC `diagnosis` |
 | Treatment | GDC `treatment`; HTAN1 `Therapy` |
 | Biospecimen | ISA Sample; OBI specimen; C2M2 `biosample` |
+| Model | `OBI:0001876` cell culture (broad); MC2 `Model` |
+| Exposure | ISA treatment Process; C2M2 `biosample_substance` |
 | File | ISA Data; C2M2 `file` |
 
 Slots:
@@ -112,7 +126,7 @@ Slots:
 
 Enum values:
 
-- `AssayEnum` (206 values), `DataCategoryEnum` (60) and `FileFormatEnum`
+- `AssayEnum` (207 values), `DataCategoryEnum` (60) and `FileFormatEnum`
   (129) have no terms. Start from the NF metadata dictionary terms. Examine
   each term in OLS.
 - Give terms to the other enum values that have none. Use the enum-term
@@ -123,6 +137,8 @@ Enum values:
   `engineered_tissue` have no OLS term. Give them `close_mappings` to NAMO
   classes. Give each value an `exact_mappings` to CELLxGENE `tissue_type`
   where one exists (tissue, primary cell culture, cell line, organoid).
+- `ExposureTypeEnum`, `DoseUnitEnum` (UO) and `FileContentEnum` have no
+  terms.
 - `NucleicAcidSourceEnum`: map `single_cell` and `single_nucleus` to the
   CELLxGENE `suspension_type` values `cell` and `nucleus`.
 - `AssayEnum`: record the ISA measurement type of each value (for example
@@ -155,7 +171,7 @@ Mappings (D31):
   | People | `biolink:Agent` | broad |
   | Individual | `biolink:IndividualOrganism` | close |
   | Biospecimen, IBDBiospecimen | `biolink:MaterialSample` | close |
-  | MicrophysiologicalDevice | `biolink:Device` | broad |
+  | Device | `biolink:Device` | close |
   | TestArticle | `biolink:ChemicalEntity` | narrow (a test article can also be a biological agent) |
   | Exposure | `biolink:ExposureEvent` (`biolink:ChemicalExposure` for a chemical exposure) | close |
   | Treatment | `biolink:Treatment` | close |
@@ -165,7 +181,7 @@ Mappings (D31):
   | `CellTypeEnum` | `biolink:Cell` | broad |
   | `SpeciesEnum` | `biolink:OrganismTaxon` | broad |
 
-  The other records (for example Protocol, ModelSystem, ContextOfUse and
+  The other records (for example Protocol, Material, Model, ContextOfUse and
   the M9 assessment records) have no Biolink class with the same meaning.
   Do not map them.
 - Fields of other models with no IRI (open question 2a) get rows with the
@@ -182,6 +198,7 @@ Prefixes:
 Checks for this PR:
 
 - The generated Curator JSON is byte-identical (README section 3).
+- `docs/landscape-dictionary.md` is unchanged when it is generated again.
 - Run `gen-jsonld`. Check that the anchors appear.
 
 Size: this PR is large. If review gets hard, split it into one PR for each
@@ -195,10 +212,15 @@ Apply D29 to the enums on `main`:
   that a submitter never invents a value.
 - Replace each ad hoc missing value with the shared value: for example
   `SequencingPlatformEnum` and `TherapeuticResponseEnum` `not_reported`, and
-  `LibraryPrepMethodEnum` "10x 3' version not reported" (keep it as a
-  library value; add "not reported" for the general case). `SexEnum`
+  `LibraryPrepMethodEnum` `not_reported` (PR #24). Keep "10x 3' version not
+  reported" as a library value. `SexEnum`
   "unknown" stays, with its term (M5).
 - Do not add a missing value to a value that means "other".
+- `pending_annotation` in `TissueEnum` and `AssayEnum` (PR #19) is not a
+  missing value. It says that no curator has examined the record. Open
+  question 3 covers it.
+- `workflow_version` is text, and `main` tells submitters to write "Not
+  reported". Do not change it. M10 PR 3 moves the value to a protocol row.
 - `gen-curator` ignores enum `inherits` and `include` (README section 3).
   Thus each enum lists the values itself. List every enum that has the set
   in the decision log. The check in README section 8, question 1 compares
@@ -212,12 +234,13 @@ Every module plan uses these conventions.
 
 - **Records:** use `<entity>_id`. It is unique within a study
   (`unique_keys` with `study_id`). `assay_id` (M2) is a study-scoped ID.
-- **Link records with no ID of their own** (Diagnosis, Treatment): use a
-  composite key. The key has `study_id`, the ID of the linked record and
-  the linked value.
+- **Link records with no ID of their own** (Diagnosis, Treatment, Exposure):
+  use a composite key. The key has `study_id`, the ID of the linked record
+  and the linked value. For Exposure it has `exposure_order` in place of a
+  value.
 - **Catalog entries that studies share:** use a global `<entity>_id`. Today
-  this is `nam_id`. Later plans add `investigation_id` (M1),
-  `model_system_id` and `device_id` (M4), `test_article_id`
+  these are `nam_id` and `model_id`. Later plans add `investigation_id`
+  (M1), `device_id` (M4), `material_id` (M7), `test_article_id`
   and `reference_compound_set_id` (M8), `access_requirement_id` (M11),
   `protocol_id` (M7), `context_of_use_id` and `acceptance_criterion_id`
   (M9), and `curation_run_id` and `profile_id` (M12). Open question 1
@@ -241,10 +264,14 @@ Every module plan uses these conventions.
   to the protocol that made it with `protocol_id` (M7).
   The file reaches its individual, NAM, licence and grant through these
   keys (D26, D27).
+- **Copies for filters (D47):** each file also holds copies of eight values
+  from its biospecimens, so that a Synapse Dataset can filter on them. The
+  source record is correct when the two differ. No other template holds
+  copies.
 - **Source versus modeled (D30):** a descriptor slot has one role. Origin
   values (species, tissue, donor diagnosis) are on Individual and on source
-  Biospecimen rows. Modeled values are on `ModelSystem` (M4). A model
-  Biospecimen row reaches them through `model_system_id`, and its parent
+  Biospecimen rows. Modeled values are on `Model` (M4). A model
+  Biospecimen row reaches them through `model_id`, and its parent
   rows give the origin. Input
   values (cells and chemicals put into a model) are on Biospecimen and
   `TestArticle`. Observed values (cells and analytes that an assay
@@ -296,8 +323,8 @@ mixin of FAIR fields.
 
 ## Open questions
 
-1. Must `device_id`, `test_article_id`, `reference_compound_set_id` and
-   `protocol_id` be global (a shared catalog across studies, as the plans
+1. Must `device_id`, `material_id`, `test_article_id`,
+   `reference_compound_set_id` and `protocol_id` be global (a shared catalog across studies, as the plans
    assume) or study-scoped like records? Recommendation: global, because
    each one can serve more than one study (D11).
 2. Open points for the class and slot anchors (PR 2):
@@ -311,3 +338,10 @@ mixin of FAIR fields.
      (`nam_id`, `dataset_id`, `grant_id`, `biospecimen_id`). Give them no
      `slot_uri` and a related mapping to `schema:identifier`, and record
      the meaning of each link in the decision log? Recommendation: yes.
+3. PR #19 adds `pending_annotation` to `TissueEnum` and `AssayEnum`, because
+   rows of the live Publications table hold it. The two enums are shared, so
+   Biospecimen and the file templates accept it too. A required `assay` or
+   `tissue` can then be filled with a value that gives no information.
+   Remove the value after the live Publications rows are curated?
+   Recommendation: yes. M12 records the curation state
+   (`resolution_state` `not_attempted`).
