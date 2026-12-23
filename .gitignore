@@ -1,6 +1,9 @@
 # Generated Curator schemas
 project/
 
+# Generated dictionary workbook
+dist/
+
 # Python
 __pycache__/
 *.py[cod]
