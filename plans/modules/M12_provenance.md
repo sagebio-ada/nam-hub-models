@@ -53,7 +53,7 @@ One row for each value that a run read, computed or reviewed.
 | `location_type`, `location` | Where in the source: page, section, table, figure, cell, line, time, region or data field, and its label (for example "page 4, table 2, row 3"). W3C Web Annotation selector (`oa:hasSelector`). | enum and text |
 | `source_quote` | The exact text that states the value. W3C Web Annotation `oa:TextQuoteSelector`. | text |
 | `knowledge_level` (required) | The kind of statement that the value is: `knowledge_assertion` (stated in the source), `logical_entailment` (inferred by rule from stated values), `prediction` (inferred by a model), `statistical_association`, `text_co_occurrence`, `observation` (measured or computed from data), with the D29 missing values. Biolink KnowledgeLevelEnum, values verbatim (D42).  | enum |
-| `computed_by_protocol_id` | For a value that a data analysis pipeline or a computational model made (the run `agent_type`): the `ComputationalProtocol` (tool and version) that computed it (M7, M10) | `protocol_id` |
+| `protocol_id` | For a value that a data analysis pipeline or a computational model made (the run `agent_type`): the `ComputationalProtocol` (tool and version) that computed it (M7, M10) | `protocol_id` |
 | `assertion_method` (required) | ECO assertion method: manual (`ECO:0000218`) or automatic (`ECO:0000203`) | enum |
 | `planning_state` | planned, observed, cannot_tell (for example a planned sample count against the observed one) | enum |
 | `resolution_state` (required) | resolved, provisional, gap, not_attempted | enum |

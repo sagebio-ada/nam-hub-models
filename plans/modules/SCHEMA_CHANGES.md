@@ -41,7 +41,7 @@ in [`../manifests/`](../manifests/). The sources are in
 |---|---|---|---|---|
 | Model | Existing | M4 | Add the type-level descriptors (species, tissue, cell type, modeled disease and phenotype, cell source, genotype, 3D and co-culture fields, vendor, catalog number), and links to protocols, materials and devices. Add `study_id` and make `individual_id` optional. Make `parent_model_id` multivalued. Replace `protocol_reference` with `protocol_id`. Each cell line is one row | D30, D43, D45, D49 |
 | Device | New | M4 | Device type, vendor, catalog number, model, material, membrane, and the device-effect assessments (FDA C.9) | D46 |
-| InSilicoModel | New | M4, M9 | Model form, description, software, scope, development datasets and data-driven fields | D9 |
+| InSilicoModel | New | M4 | Model form, description, software, scope, development datasets and data-driven fields | D9 |
 | Individual | Existing | M5 | Add missing values to `sex`. Bind `ethnicity` and `reported_ancestry` to enums | D15, D29 |
 | Diagnosis | Existing | M5 | `DiagnosisEnum` stays generic and grows for each dataset | D30 |
 | IBDDiagnosis | Existing | M0 | Move to `ext_ibd.yaml`. Keep `aild` | D23 |

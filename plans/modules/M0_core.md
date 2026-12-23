@@ -7,7 +7,8 @@ D29, D30, D31, D33, D34, D36, D39, D42, D43, D47
 
 1. Split `namhub.yaml` into module files. Do not change the generated output.
 2. Make `docs/model_decisions.md`.
-3. Add anchors to every existing element. Do not change the generated output.
+3. Add anchors to every existing element that the plans keep. Do not change the
+   generated output.
 4. Write the key conventions and the FAIR field map that later modules use.
 5. Make `docs/mappings.sssom.tsv` (D31).
 6. Apply the shared missing values (D29) to the existing enums.
@@ -91,8 +92,11 @@ Later plans add `modules/material.yaml` and `modules/protocol.yaml` (M7),
 - Add the key conventions and the FAIR field map (below) to the decision
   log.
 - Each later module PR adds one entry for each reason in its plan.
-- Add anchors to every existing class, slot and enum value.
-- Add the FUSION mappings of every existing class and slot (D33). README
+- Add anchors to every existing class, slot and enum value, except the elements
+  that a module plan removes from the schema. Examples: the `Datasets` table,
+  `namo_class`, `namo_category`, `organism`, `tissue_or_cell_type`,
+  `protocol_reference` and `protocol_link`.
+- Add the FUSION mappings of the same classes and slots (D33). README
   section 1 gives the class mappings, and each module plan gives its slot
   mappings. A PR that adds an element adds its FUSION mapping.
 
@@ -105,7 +109,7 @@ Classes:
 | Class | Candidate anchor |
 |---|---|
 | Studies | ISA Study; C2M2 `project` |
-| Datasets, NAMPortalDataset | schema.org `Dataset`; C2M2 `collection` |
+| NAMPortalDataset | schema.org `Dataset`; C2M2 `collection` |
 | People | schema.org `Person` |
 | Publications | schema.org `ScholarlyArticle` |
 | Grants | schema.org `Grant` |

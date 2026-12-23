@@ -15,9 +15,9 @@ M4 model,InSilicoModel,prediction_scope,What the model predicts and under which 
 M4 model,InSilicoModel,quantities_of_interest,Model outputs that the decision uses.,Names the quantities of interest.,FDA CDRH 2023,none,No,No
 M4 model,InSilicoModel,training_dataset_id,"Datasets used to train the model. Synapse ID, CURIE or URL.","Names the training data, for test independence checks.",FDA AI draft step 4; prov:used,close: ndhcc:InSilicoCredibility.training_data_lineage,No,No
 M4 model,InSilicoModel,calibration_dataset_id,"Datasets used to calibrate the model. Synapse ID, CURIE or URL.",Names the calibration data. Calibration is not validation (FDA CDRH 2023).,FDA AI draft step 4; prov:used,none,No,No
-M4 model,InSilicoModel,tuning_dataset_id,"Datasets used to tune the model. Synapse ID, CURIE or URL.",Names the tuning data.,FDA AI draft 4.a.ii (M9 PR 3),none,No,No
-M4 model,InSilicoModel,pretraining_dataset_id,"Datasets used to pretrain the model. Synapse ID, CURIE or URL.",Names the pretraining data.,FDA AI draft 4.a.iii (M9 PR 3),none,No,No
-M4 model,InSilicoModel,pretrained_model_source,URL or DOI of the pretrained model used.,Names the base model.,FDA AI draft 4.a.iii (M9 PR 3),none,No,No
+M4 model,InSilicoModel,tuning_dataset_id,"Datasets used to tune the model. Synapse ID, CURIE or URL.",Names the tuning data.,FDA AI draft 4.a.ii,none,No,No
+M4 model,InSilicoModel,pretraining_dataset_id,"Datasets used to pretrain the model. Synapse ID, CURIE or URL.",Names the pretraining data.,FDA AI draft 4.a.iii,none,No,No
+M4 model,InSilicoModel,pretrained_model_source,URL or DOI of the pretrained model used.,Names the base model.,FDA AI draft 4.a.iii,none,No,No
 M4 model,InSilicoModel,model_inputs,Inputs of the model.,Describes a data-driven model.,FDA AI draft step 4,none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator
 M4 model,InSilicoModel,model_outputs,Outputs of the model.,Describes a data-driven model.,FDA AI draft step 4,none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator
 M4 model,InSilicoModel,model_architecture,Architecture or algorithm of the model.,Describes a data-driven model.,FDA AI draft step 4; NAMO ml_algorithm (close),none,No,Conditional: expected for data-driven and hybrid models (D8); checked outside Curator

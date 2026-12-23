@@ -60,6 +60,10 @@ nucleus, bulk cells and bulk nuclei.
 
 ## Changes
 
+Four PRs. Review each PR separately, but release PR 2, PR 3 and PR 4 together as
+one major version, so that submitters change their files once. PR 2 sets the new
+version. Register the schemas in Synapse after PR 4 merges.
+
 ### PR 1: `DerivedFileMixin` (no output change)
 
 Move `parent_file_id` from `SequencingLevel2` into a `DerivedFileMixin`.
@@ -78,7 +82,7 @@ the generated files.
 | `File` gains `size_in_bytes` | C2M2 `size_in_bytes` |
 | `File` gains `sha256` (optional, as `md5` is) | C2M2 `sha256` |
 | `File` gains `file_data_type` (optional, one value). It uses the existing `DataCategoryEnum` (D55). The name is not `data_type`: that slot is multivalued and describes a whole dataset or publication. | EDAM `data:` (C2M2 `data_type`, exact mapping). M0 PR 2 adds the terms of the values |
-| `File` gains `compression_format` | EDAM format (C2M2 `compression_format`) |
+| `File` gains `compression_format`. New `CompressionFormatEnum` with three values of `FileFormatEnum`: `gzip`, `bgzip` and `zip`, with the same terms (D55). `tar` is not a value: it groups files and does not compress them. | EDAM format (C2M2 `compression_format`) |
 | `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2 (D52). | `read_indicator` is a list (PR #24) |
 | `SequencingLevel1` gains `paired_file_id` (D19) | Same nuclei, other modality. The predicate needs an OLS check. |
@@ -104,7 +108,8 @@ Sources of the eight context columns (D47):
 
 The source record is correct when a copy differs from it. The check in
 README section 8, question 1 compares them. PR 2 adds the source of each
-column to its description. Open question 1 asks who fills the columns.
+column to its description. The copies are pulled automatically from the source records, so
+submitters do not enter them.
 
 Before this PR merges, change each `R1&R2` value in the annotated files to
 the two values R1 and R2. Do this as a separate, approved step.
@@ -201,8 +206,8 @@ Do the standard checks (README section 2).
 - PR 1: the Curator JSON is byte-identical.
 - PR 2, PR 3 and PR 4: the Curator diff shows only the listed columns,
   templates and enum values. PR 2 and PR 3 remove columns from Level 2 and
-  above (major version). PR 4 adds optional columns and enum values (minor
-  version).
+  above. PR 4 adds optional columns and enum values. The three PRs are one major
+  version.
 - The per-template enum narrowing of `assay` stays.
 - README section 8, question 1 holds the checks of `assay` and of the context
   columns (D47).
@@ -218,11 +223,7 @@ Do the standard checks (README section 2).
 
 ## Open questions
 
-1. Who fills the eight context columns, and when are they filled again after
-   a source record changes? This question is undecided. No pipeline is
-   planned (D26). Recommendation: the person who annotates the files copies
-   the values from the records, and the D47 check reports each difference.
-2. Draft PR #28 adds ChIP-seq Levels 1 and 2 and spatial transcriptomics
+1. Draft PR #28 adds ChIP-seq Levels 1 and 2 and spatial transcriptomics
    templates, `chip_target` on every ChIP-seq level, and lists of platforms
    and layouts on every aligned or processed file. The lists disagree with
    the PR 2 change that removes these two slots from Level 2 and above. If

@@ -120,8 +120,7 @@ file of the study. Studies reaches the institution through
 3. A study whose design has no OBI or EFO term gets the value "other" until
    a term is found.
 4. `landscape_id` is unique across all intake forms, so it is a global key. It
-   starts with an `<Institution>-<Program>` prefix. The schema on `main` does
-   not describe this format. Check it on the live rows before the PR.
+   always starts with an `<Institution>-<Program>` prefix.
 
 ## Open questions
 

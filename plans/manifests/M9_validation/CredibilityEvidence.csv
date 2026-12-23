@@ -13,4 +13,4 @@ M9 validation,CredibilityEvidence,comparator_method,"What the NAM was compared w
 M9 validation,CredibilityEvidence,reference_compound_set_id,Benchmark compound set used.,Links the evidence to its benchmark set. Moved from ValidationAssessment (D40).,FDA NAM guidance C.7 (M8); FUSION ReferenceOrComparator (reference chemical set),close: ndhcc:ReferenceOrComparator.comparator_text,No,No
 M9 validation,CredibilityEvidence,comparator_data_timing,"Prospective, retrospective or literature.",Records comparator timing.,FDA CDRH 2023 Table 3,none,Yes (new enum),No
 M9 validation,CredibilityEvidence,analyst_blinded,Yes or no.,Records blinding.,FDA CDRH 2023,none,"Yes (yes/no enum, with D29 missing values)",No
-M9 validation,CredibilityEvidence,method_protocol_id,Protocol that produced the evidence.,Links the evidence to its method.,ISA Protocol (M7),close: ndhcc:AssessmentResult.method,No,No
+M9 validation,CredibilityEvidence,protocol_id,Protocol that produced the evidence.,Links the evidence to its method.,ISA Protocol (M7),close: ndhcc:AssessmentResult.method,No,No

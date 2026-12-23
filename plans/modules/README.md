@@ -234,7 +234,8 @@ names a material or a device.
   - A PR that changes the Curator output increases `version:`. Removing or
     changing a column, a value or a key increases the major version. Adding
     optional columns or values increases the minor version. Synapse
-    registration does not accept a version that is already registered.
+    registration does not accept a version that is already registered. PRs that
+    are released together (M10) share one version.
   - Example records for each template that the PR changes, validated
     against the generated Curator JSON. Valid examples must pass. Invalid
     examples must fail: a record that has only one field, a value that is
@@ -330,7 +331,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D44 | Add one `Material` record (M7, global `material_id`) for non-cellular products and preparations: media, supplements, growth factors, matrices, hydrogels, scaffolds, coatings, antibodies, kits. It holds the type, vendor, catalog number, lot, RRID and composition. Protocols, models and NAMs link to it. Substrates are `Material` types, not a separate record. | FDA C.8 asks for these inputs, and free text does not hold the vendor, catalog number or lot. A substrate that is added is a material, and a substrate that is part of a device is on `Device`. A third record would make submitters choose between two correct places. |
 | D45 | Each cell line is one `Model` row with `model_type` cell line. Models made from the line name it in `parent_model_id`. There is no `CellLine` record. | `Model` on `main` already holds the cell line name, the Cellosaurus ID and the donor. One row for each line stores them once and connects every model made from the line, across studies. |
 | D46 | One `Device` record (M4, global `device_id`) for all engineered devices that host a model, with a `device_type`. It replaces the planned `MicrophysiologicalDevice`. Instruments that only measure are not devices. | Plates, inserts, electrode arrays and bioreactors also host models, and FDA C.9 concerns apply to them. FUSION has one `Device` class. |
-| D47 | Exception to D27: the files hold copies of eight values of their biospecimens (`individual_id`, `model_id`, `species`, `sex`, `tissue`, `cell_line`, `biospecimen_type`, `exposure_agent`), as on `main` (PR #23). The source record is correct when a copy differs. A check compares them. No other copies are added. | Synapse Datasets filter only on the annotations of their files. MC2, AD, NF and ELITE copy such values onto files for the same reason. |
+| D47 | Exception to D27: the files hold copies of eight values of their biospecimens (`individual_id`, `model_id`, `species`, `sex`, `tissue`, `cell_line`, `biospecimen_type`, `exposure_agent`), as on `main` (PR #23). The copies are pulled automatically from the source records. Submitters do not enter them. The source record is correct when a copy differs. A check compares them. No other copies are added. | Synapse Datasets filter only on the annotations of their files. MC2, AD, NF and ELITE copy such values onto files for the same reason. |
 | D48 | Extend `Exposure` from `main` (PR #23), with its slot names and its composite key. Do not add an `exposure_id`. `TestArticle` is an optional link from it. | The template is in use. Its slots match FDA C.1, and its key names each row. |
 | D49 | Add an optional `study_id` to `Model`. It names the study whose Individual record holds the donor. Make `individual_id` on `Model` optional. `model_id` stays global. | `individual_id` is unique only within a study, so the link was ambiguous without a study. A pooled, commercial or co-culture model can have several donors or no known donor. |
 | D50 | Add an optional, multivalued `material_id` to Biospecimen. It names lot-specific `Material` rows, when a study reports lots. | Many biospecimens share a model and a protocol, so those records cannot name the lot of each biospecimen. Lots of matrices and sera differ. |
@@ -338,7 +339,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D52 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2. | `read_indicator` is a list since PR #24. Two ways to record one fact make searches incomplete. |
 | D53 | Make `individual_id` on Biospecimen optional when the row names a `model_id`. Leave it blank when the model has no single known donor, or when the Individual row of the donor is in a different study. Each Biospecimen row has an `individual_id`, a `model_id` or both. | A biospecimen of a pooled or commercial model can have no single known donor (D49). A model can serve several studies, but its donor is recorded in one. A required value would force an invented or a duplicate Individual row (D27). |
 | D54 | Make `tissue` on Biospecimen optional when the row names a `model_id`. On a model row, leave it blank: `Model.tissue` gives the modeled tissue. Each Biospecimen row has a `tissue`, a `model_id` or both. | One model has many biospecimens. Submitters would enter the same tissue on each one, and the values could disagree (D27, D30). |
-| D55 | `file_data_type` on files uses the existing `DataCategoryEnum`. Do not add a second enum. | `DataCategoryEnum` already gives the data types of datasets and publications. One list lets a search compare a dataset with its files. |
+| D55 | New file columns use the existing values. `file_data_type` uses `DataCategoryEnum`. `compression_format` uses three values of `FileFormatEnum` (`gzip`, `bgzip`, `zip`), listed in a small enum, as the file templates on `main` do for `file_format`. | One set of values lets a search compare a dataset with its files. An enum must list its own values (section 3). |
 
 ## 5. Starting point
 
@@ -512,5 +513,3 @@ If `main` changes before a module PR starts, the PR starts from the latest
    - `Studies.institution` for a lead institution that differs from the
      organization of the investigation: M1 open question 5.
    - Animal model types: M4 open question 3.
-   - Who fills the eight context columns on files, and when: M10 open
-     question 1. This question is undecided.

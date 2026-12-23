@@ -34,7 +34,7 @@ that the FDA guidance draws on (README section 2, source rule).
   (sections B and C): endpoints, detection and statistical methods, result
   classification criteria and working duration.
 - `InSilicoModel` (M4) holds the model description, software, scope,
-  `model_form` and the training and calibration datasets.
+  `model_form` and the development datasets.
 - `ReferenceCompoundSet` and `ReferenceCompound` (M8) hold benchmark
   compounds and their expected outcomes.
 - The dataset record (M2) holds no comparator link (D40). Only
@@ -46,8 +46,7 @@ that the FDA guidance draws on (README section 2, source rule).
 ## Changes
 
 Three PRs. Put the templates in a new `modules/validation.yaml`. Each PR adds
-templates (minor version), except PR 3, which also adds optional columns
-to `InSilicoModel`.
+templates (minor version).
 
 ### PR 1: `ContextOfUse`, `AcceptanceCriterion`, `AssessmentResult`
 
@@ -113,7 +112,7 @@ result is a true/false column. Several results for one target can coexist.
 | `unit` | UO, or dimensionless | enum |
 | `ci_lower`, `ci_upper`, `ci_level` | FDA AI draft: performance estimates come with confidence intervals | float |
 | `sample_size` | The number of items assessed | integer |
-| `method_protocol_id` | The protocol or computational protocol that made the result (D24) | `protocol_id` |
+| `protocol_id` | The protocol or computational protocol that made the result (D24) | `protocol_id` |
 | `acceptance_criterion_id` | The criterion that the result is compared with | `acceptance_criterion_id` |
 | `outcome` | met, not met, inconclusive, with the D29 missing values. Required when `acceptance_criterion_id` is set. | enum |
 | `evidence_dataset_id` | The data that the result was computed from. Accepts a Synapse ID, a CURIE or a URL (README section 2). | string, multivalued |
@@ -121,7 +120,7 @@ result is a true/false column. Several results for one target can coexist.
 | `assessment_date` (required) | — | date |
 | `assessor` | ORCID of the person, or the name of the organization | string |
 | `status` (required) | draft, issued, superseded, withdrawn | enum |
-| `supersedes_assessment_result_id` | The result that this row replaces | `assessment_result_id` |
+| `previous_version_assessment_result_id` | The result that this row replaces | `assessment_result_id` |
 
 Which results are rows: a result that a context of use or a credibility
 claim depends on is a row. High-volume values (for
@@ -214,12 +213,12 @@ model; FDA NAM guidance for other NAMs).
 | `reference_compound_set_id` | The benchmark set (M8) | `reference_compound_set_id` |
 | `comparator_data_timing` | Prospective, retrospective or literature (FDA CDRH 2023 Table 3) | enum |
 | `analyst_blinded` | yes, no, with the D29 missing values | enum |
-| `method_protocol_id` | The protocol that produced the evidence | `protocol_id` |
+| `protocol_id` | The protocol that produced the evidence | `protocol_id` |
 
 The values of an evidence item are `AssessmentResult` rows whose target is
 this row.
 
-### PR 3: `AICredibilityAssessment` (data-driven models) and `InSilicoModel` additions
+### PR 3: `AICredibilityAssessment` (data-driven models)
 
 #### `AICredibilityAssessment` (new; is_a `CredibilityAssessment`)
 
@@ -242,16 +241,9 @@ its reproducibility are `AssessmentResult` rows with `data_split` set
 version is a new `InSilicoModel` row. The FDA AI draft fields stay here (FDA
 is the primary source, D9). FUSION `ModelCard` maps close to them.
 
-#### `InSilicoModel` additions (optional)
-
-- `tuning_dataset_id` (multivalued; Synapse ID, CURIE or URL): FDA AI
-  draft 4.a.ii.
-- `pretraining_dataset_id` (multivalued) and `pretrained_model_source`
-  (URL or DOI): FDA AI draft 4.a.iii.
-
-These are development data of the model, so they go on the model with
-`training_dataset_id` and `calibration_dataset_id` (M4). Test data depends
-on the context of use, so it goes on `AICredibilityAssessment`.
+The development data of the model (training, calibration, tuning and
+pretraining) is on `InSilicoModel` (M4). Test data depends on the context of use,
+so it is on `AICredibilityAssessment`.
 
 ## FUSION mapping
 
@@ -281,8 +273,7 @@ The NAMHub enums keep the D29 values.
 
 - The checks in README section 2.
 - Each PR's Curator diff shows only its new templates. PR 1 also shows the
-  `qc_report` value of `SupportingFileTypeEnum`. PR 3 also shows the three
-  optional `InSilicoModel` columns.
+  `qc_report` value of `SupportingFileTypeEnum`.
 - README section 8, question 1 holds the record checks of these templates.
 
 ## Assumptions

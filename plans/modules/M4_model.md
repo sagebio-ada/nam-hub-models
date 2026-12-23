@@ -14,9 +14,7 @@ D33, D35, D36, D40, D43, D44, D45, D46, D49, D50, D53, D54
 4. Add `InSilicoModel`.
 5. Confirm that Individual and Biospecimen cover animal models.
 
-Test datasets and performance values belong to M9 (D17). M9 PR 3 adds
-`tuning_dataset_id`, `pretraining_dataset_id` and `pretrained_model_source`
-to `InSilicoModel`.
+Test datasets and performance values belong to M9 (D17).
 
 This module runs after M6 and M7. M4 and M6 both edit
 `modules/biospecimen.yaml`. M6 changes the existing slots and adds the lot,
@@ -211,7 +209,8 @@ Keys: `in_silico_model_id` (study-scoped), `study_id` and `nam_id`.
 | Description | `computational_method`, `governing_equations_description`, `parameter_source_description`, `numerical_methods` | FDA CDRH 2023, Appendix 2 |
 | Software | `software_platform`, `software_version`, `model_version`, `software_qa_description` | FDA CDRH 2023; FDA AI draft, step 4 (quality assurance and version tracking) |
 | Scope | `prediction_scope`, `quantities_of_interest` | FDA CDRH 2023 |
-| Data | `training_dataset_id`, `calibration_dataset_id`. Both are multivalued, map to `prov:used`, and accept a Synapse ID, a CURIE or a URL (README section 2). | FDA AI draft, step 4 |
+| Data | `training_dataset_id`, `calibration_dataset_id`, `tuning_dataset_id`, `pretraining_dataset_id`. All are multivalued, map to `prov:used`, and accept a Synapse ID, a CURIE or a URL (README section 2). | FDA AI draft, step 4 (4.a.ii for tuning, 4.a.iii for pretraining) |
+| Base model | `pretrained_model_source` (URL or DOI) | FDA AI draft 4.a.iii |
 | Data-driven description | `model_inputs`, `model_outputs`, `model_architecture` (NAMO `ml_algorithm` as a close mapping), `model_features`, `feature_selection_method`, `loss_function`, `modeling_approach_rationale`, `learning_methodology`, `training_hyperparameters`, `overfitting_control`, `ensemble_methods`, `output_calibration` | FDA AI draft, step 4 |
 
 Code and containers link through `SoftwareArtifact` records. Output files

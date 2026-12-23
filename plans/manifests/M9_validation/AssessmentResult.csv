@@ -13,7 +13,7 @@ M9 validation,AssessmentResult,ci_lower,Lower bound of the confidence interval.,
 M9 validation,AssessmentResult,ci_upper,Upper bound of the confidence interval.,Gives the uncertainty of the estimate.,FDA AI draft,none,No,No
 M9 validation,AssessmentResult,ci_level,"Confidence level of the interval, for example 0.95.",Gives the confidence level.,FDA AI draft,none,No,No
 M9 validation,AssessmentResult,sample_size,Number of items assessed.,Gives the sample size.,FDA AI draft,none,No,No
-M9 validation,AssessmentResult,method_protocol_id,Protocol or computational protocol that made the result.,Links the result to its method.,"ISA Protocol (M7, D24)",close: ndhcc:AssessmentResult.method,No,No
+M9 validation,AssessmentResult,protocol_id,Protocol or computational protocol that made the result.,Links the result to its method.,"ISA Protocol (M7, D24)",close: ndhcc:AssessmentResult.method,No,No
 M9 validation,AssessmentResult,acceptance_criterion_id,Criterion that the result is compared with.,Links the result to its criterion.,NAMHub key,close: ndhcc:QualityAssessment.against_threshold,No,No
 M9 validation,AssessmentResult,outcome,"Met, not met, inconclusive.",States the result against the criterion.,NAMHub-minted,close: ndhcc:QCMetricResult.outcome,"Yes (new enum, with D29 missing values)",Conditional: required when acceptance_criterion_id is set
 M9 validation,AssessmentResult,evidence_dataset_id,"Data the result was computed from. Synapse ID, CURIE or URL.","Names the evidence data, for test independence checks.",prov:used,close: ndhcc:AssessmentResult.evidence_basis,No,No
@@ -21,4 +21,4 @@ M9 validation,AssessmentResult,results_file_id,Synapse ID of the report file wit
 M9 validation,AssessmentResult,assessment_date,Date of the assessment.,Dates the result.,NAMHub-minted,exact: ndhcc:AssessmentResult.assessed_at,No,Yes
 M9 validation,AssessmentResult,assessor,"ORCID of the person, or the name of the organization.",Names who did the assessment.,ORCID,exact: ndhcc:AssessmentResult.assessor,No,No
 M9 validation,AssessmentResult,status,"Draft, issued, superseded, withdrawn.",Shows whether the result is current.,"FUSION AssessmentStatusEnum, values verbatim (D37)",exact: ndhcc:AssessmentResult.status,Yes (AssessmentStatusEnum; FUSION values),Yes
-M9 validation,AssessmentResult,supersedes_assessment_result_id,Result that this row replaces.,Links a corrected result to the old one.,prov:wasRevisionOf (candidate),exact: ndhcc:AssessmentResult.supersedes,No,No
+M9 validation,AssessmentResult,previous_version_assessment_result_id,Result that this row replaces.,Links a corrected result to the old one.,prov:wasRevisionOf (candidate),exact: ndhcc:AssessmentResult.supersedes,No,No
