@@ -16,7 +16,7 @@ D30, D33, D35, D36, D40, D43, D44, D45, D46, D49, D50, D53, D54, D56, D58, D62
 
 Test datasets and performance values belong to M9 (D17).
 
-This module runs after M6 and M7. M4 and M6 both edit
+This module runs after M6 and M7, and M8 comes before PR 2. M4 and M6 both edit
 `modules/biospecimen.yaml`. M6 changes the existing slots and adds the lot,
 passage and authentication fields. M4 PR 2 changes the Biospecimen columns that
 depend on `Model`. `Model` is in

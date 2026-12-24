@@ -33,7 +33,7 @@ in [`../manifests/`](../manifests/). The sources are in
 | Assay | New | M2 | Links a study, a NAM, a context of use, models and devices | D34 |
 | NAMPortalDataset | Existing | M2, M11 | The only dataset record. Add `assay_id`, `dataset_processing_level`, `dataset_item_count`, `dataset_size_in_bytes`, `access_requirement_id`. Remove `nam_id`, `species`, `funder`, `disease_focus` | D27, D39 |
 | Datasets | Existing | M2 | Retire, after a check of the portal pages that read it | D39 |
-| NAMs | Existing | M3, M11 | Add `nam_kind` (required), links to models, devices, materials, protocols and other NAMs, and the FDA section B and C method fields. Make `study_id` required. Remove `namo_class`, `namo_category`, `organism`, `tissue_or_cell_type`, `related_publications` and the four access fields. Keep `namo_id` | D35, D36, D41, D43, D44, D56 |
+| NAMs | Existing | M3, M11 | Add `nam_kind` (required), links to models, devices, materials, protocols and other NAMs, and the FDA section B and C method fields. Make `study_id` required. Remove `namo_class`, `namo_category`, `organism`, `tissue_or_cell_type`, `related_publications` and the four access fields. Keep `namo_id` | D35, D36, D41, D43, D44, D56, D57 |
 
 ## Models, samples, protocols and exposures
 
