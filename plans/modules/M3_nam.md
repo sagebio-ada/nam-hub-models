@@ -1,7 +1,7 @@
 # M3 nam: NAM catalog
 
 **Decisions (README section 4):** D2, D4, D7, D10, D11, D24, D27, D30, D31,
-D33, D35, D36, D41, D43, D44, D46, D56, D62
+D33, D35, D36, D41, D43, D44, D46, D56, D57, D62
 
 ## Scope
 
@@ -63,7 +63,7 @@ Add or change:
 | `parent_nam_id` (new) | `prov:wasDerivedFrom` | `nam_id`, multivalued | NAM that this NAM is adapted from |
 | `component_nam_id` (new) | `BFO:0000051` has part | `nam_id`, multivalued | For example, the single-organ models of a multi-organ chip |
 | `previous_version_nam_id` (new) | `prov:wasRevisionOf` | `nam_id` | |
-| `protocol_id` (new) | ISA Protocol (M7) | `protocol_id`, multivalued | The protocols that define the NAM. An instance of the NAM can name the same protocols (M6). |
+| `protocol_id` (new) | ISA Protocol (M7) | `protocol_id`, multivalued | The protocols that define the NAM. README section 2 says when to fill it. |
 
 The table "What NAMs and models reference" (README section 1) shows how a
 NAM reaches its protocols, cell lines, devices, materials, derivation and
@@ -77,8 +77,9 @@ Remove:
 | `namo_class`, `namo_category` | NAMO gives them from `namo_id` (D41). |
 | `tissue_or_cell_type`, `organism` | `Model` holds the species, tissue and cell type (M4, D43). The NAM reaches them through `model_id`. |
 | `related_publications` | `Publications.nam_id` holds this link (one direction, README section 2). |
+| `access_type`, `access_requirements`, `data_use_modifiers`, `license` | A NAM is a method, and the data are in datasets (D57). `access_requirement_id` (M11) gives the access terms of the NAM resources, as the FUSION `access_condition` does. `acknowledgement_statements` stays. |
 
-M11 removes the four access columns of `NAMs` and adds `access_requirement_id`.
+M11 adds `access_requirement_id`, before this PR.
 
 Keep `development_status`. M0 PR 2 adds the anchors of the kept slots.
 
@@ -86,7 +87,7 @@ There is no slot for the model architecture terms of the FDA guidance (for
 example spheroid). They translate to values on `Model` and `Device`. M4 PR 2
 gives the translation table.
 
-Update the columns of syn75404716 as a separate, approved step.
+**Migration** (README section 2, live data): update the columns of syn75404716.
 
 ### FUSION mapping (D33)
 

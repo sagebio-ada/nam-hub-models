@@ -133,9 +133,9 @@ Slots:
 - Do not use an NCIT term as `slot_uri`. An NCIT term is a class and not a
   property. Put it in a mapping (D63).
 - A slot that is a key in one template and a link in others (`nam_id`,
-  `dataset_id`, `grant_id`, `biospecimen_id`) gets no `slot_uri`. Give it a
-  `related_mappings` to `schema:identifier`, and record the meaning of each link
-  in the decision log (D63).
+  `dataset_id`, `grant_id`, `biospecimen_id`) gets no `slot_uri`, because one slot
+  has one definition (D63). Give it a `related_mappings` to `schema:identifier`,
+  and record the meaning of each link in the decision log.
 
 Enum values:
 
@@ -285,10 +285,8 @@ Every module plan uses these conventions.
   to the protocol that made it with `protocol_id` (M7).
   The file reaches its individual, NAM, licence and grant through these
   keys (D26, D27).
-- **Copies for filters (D47):** each file also holds copies of eight values
-  from its biospecimens and of the data use terms of its dataset, so that a
-  Synapse Dataset can filter on them. The source record is correct when the
-  two differ. No other template holds copies.
+- **Copies for filters:** D47 and D57 give the copies on files and their rules.
+  No other template holds copies for filters.
 - **Source versus modeled (D30):** a descriptor slot has one role. Origin
   values (species, tissue, donor diagnosis) are on Individual and on source
   Biospecimen rows. Modeled values are on `Model` (M4). A model
@@ -300,10 +298,7 @@ Every module plan uses these conventions.
   role.
 - **Titles:** use the form "{Term} ID".
 - **Predicates:** give each link-only slot (for example `parent_file_id`,
-  `parent_nam_id`) a `slot_uri` for its PROV-O or RO predicate. A key slot
-  that other templates reuse as a link (`study_id`, `nam_id`,
-  `biospecimen_id`) has one definition. It cannot carry a different
-  predicate in each template (D63).
+  `parent_nam_id`) a `slot_uri` for its PROV-O or RO predicate.
 
 ### FAIR field map (decision log, PR 2)
 
@@ -340,8 +335,7 @@ mixin of FAIR fields.
    `synapse` prefix. Thus the Synapse ID of a record serves as its landing
    page (metric 8).
 3. The contact for a dataset is a People row of its study. People rows hold
-   `email`. The People table is not public and the portal does not show it (D59).
-   The creator names on the dataset are public.
+   `email`, which is not public (D59).
 
 ## Open questions
 

@@ -60,9 +60,9 @@ nucleus, bulk cells and bulk nuclei.
 
 ## Changes
 
-Four PRs. Review each PR separately, but release PR 2, PR 3 and PR 4 together as
-one major version, so that submitters change their files once. PR 2 sets the new
-version. Register the schemas in Synapse after PR 4 merges.
+Four PRs. Review each PR separately, but release PR 2, PR 3, PR 4 and the M11
+PR together as one major version, so that submitters change their files once. PR 2 sets the new version. Register the schemas in
+Synapse after the last of these PRs merges.
 
 ### PR 1: `DerivedFileMixin` (no output change)
 
@@ -86,16 +86,18 @@ the generated files.
 | `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. A later template at Level 2 or above gets the two lists, as optional slots, only when its files can have no Level 1 file in NAMHub (D65). | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2 (D52). | `read_indicator` is a list (PR #24) |
 | `SequencingLevel1` gains `paired_file_id` (D19) | Same nuclei, other modality. The predicate needs an OLS check. |
+| `SupportingFile` gains `protocol_id` (optional). It links an SOP document (`supporting_file_type` = protocol) to its `Protocol` record (M7). The protocol does not list its documents (one direction, README section 2). | ISA Protocol |
+| `SupportingFileTypeEnum` gains `qc_report`, for the QC reports that M9 uses. | OLS check |
 
 A file reaches its individual, NAM, grant and licence through `study_id`,
 `biospecimen_id` and `dataset_id` (M0 key conventions, file sources). The
-eight context columns on `main` stay as copies for filters (D47). M11 adds one
-more copy, `data_use_modifiers`. Do not add other copies to `File` (D27).
+eight context columns on `main` stay, and M11 adds `data_use_modifiers`. D47 and
+D57 give the rules for these copies.
 `File.study_id` stays, because `biospecimen_id` is unique only within a study.
 The in silico outputs family plan adds `in_silico_model_id` to its own templates
 (M4). Sequencing files do not use it.
 
-Sources of the eight context columns (D47):
+Sources of the copies. PR 2 adds the source of each column to its description:
 
 | File column | Source record |
 |---|---|
@@ -103,16 +105,12 @@ Sources of the eight context columns (D47):
 | `individual_id` | Biospecimen. Blank when the biospecimen has no `individual_id` (D53) |
 | `tissue` | Biospecimen. When it is blank there, `Model`, through `model_id` (D54) |
 | `species`, `sex` | Individual, through `Biospecimen.individual_id`. When that is blank (D53): `species` from `Model`, and `sex` from the donor of the `Model` (`Model.study_id` and `Model.individual_id`), if it has one |
-| `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45). Until M4 PR 2 merges, `Biospecimen.cell_line` when the biospecimen has no `Model` (D58) |
-| `exposure_agent` | Exposure, through `biospecimen_id` |
+| `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45). |
+| `exposure_agent` | Exposure, through `biospecimen_id`, or through the `individual_id` of the biospecimen for an in vivo exposure |
+| `data_use_modifiers` (M11) | NAMPortalDataset, through `dataset_id`; the `AccessRequirement` record when the file names its own `access_requirement_id` |
 
-The source record is correct when a copy differs from it. The check in
-README section 8, question 1 compares them. PR 2 adds the source of each
-column to its description. The copies are pulled automatically from the source
-records, so submitters do not enter them.
-
-Before this PR merges, change each `R1&R2` value in the annotated files to
-the two values R1 and R2. Do this as a separate, approved step.
+Until M4 PR 2 merges, `cell_line` comes from Biospecimen when the biospecimen has
+no `Model` (D58). Do not put this interim rule in the description.
 
 ### PR 3: protocols for every file level (output changes)
 
@@ -139,17 +137,9 @@ The same PR replaces `antibody` on `BulkChIPSeqLevel3and4` with
 | `material_id` | no | link → Material, multivalued | The antibodies used, one `Material` row for each product and lot (M7). Blank for an input control. | Process `reagents` (close); ENCODE `antibody_lot` |
 
 `chip_target` stays: it gives the target of the assay, not the product.
-Before the PR merges, make one `Material` row with `material_type` antibody
-for each `antibody` value, and map each file to its row. Do this as a
-separate, approved step.
 
 `genomic_reference` stays on the file. It gives the coordinates of the data,
 and one protocol can run against different references.
-
-Before this PR merges, make a `ComputationalProtocol` row for each workflow
-name and version in the files that are already annotated, with their
-parameters and peak-calling software. Then map each file to its row. Do
-this as a separate, approved step.
 
 **Reason:** All the files of one pipeline run repeat the same workflow name,
 version, link, parameters and software. A protocol record stores them once
@@ -173,6 +163,17 @@ version, link, parameters and software. A protocol record stores them once
 - `SequencingLevel1`: add `read_length` and `library_name`.
 - Record the HTAN2 commit SHA for these mappings in the decision log (D22).
 
+### Migration (one step for PR 2 to PR 4 and M11)
+
+Use the sequence in README section 2 (live data). Change each annotated file
+once:
+
+1. Change each `R1&R2` value to the two values R1 and R2 (PR 2).
+2. Make a `ComputationalProtocol` row for each workflow name and version, with
+   its parameters and peak-calling software. Map each file to its row (PR 3).
+3. Make one `Material` row with `material_type` antibody for each `antibody`
+   value. Map each file to its row (PR 3).
+
 **Not changed:**
 
 - `run_accession`, `experiment_accession`, `file_content` and `chip_target`
@@ -187,7 +188,6 @@ pinned FUSION version to `docs/mappings.sssom.tsv` (D31, D33).
 
 | NAMHub slot | FUSION slot |
 |---|---|
-| `md5` | `sha256` (not exact; only `sha256` maps exact) |
 | `material_id` | Process `reagents` (close) |
 | `file_content` | `file_role` (close) |
 | `sha256` | `sha256` (exact) |
@@ -206,8 +206,8 @@ Do the standard checks (README section 2).
 - PR 1: the Curator JSON is byte-identical.
 - PR 2, PR 3 and PR 4: the Curator diff shows only the listed columns,
   templates and enum values. PR 2 and PR 3 remove columns from Level 2 and
-  above. PR 4 adds optional columns and enum values. The three PRs are one major
-  version.
+  above. PR 4 adds optional columns and enum values. The three PRs and M11 are one
+  major version.
 - The per-template enum narrowing of `assay` stays.
 - README section 8, question 1 holds the checks of `assay` and of the context
   columns (D47).

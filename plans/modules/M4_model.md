@@ -18,8 +18,8 @@ Test datasets and performance values belong to M9 (D17).
 
 This module runs after M6 and M7. M4 and M6 both edit
 `modules/biospecimen.yaml`. M6 changes the existing slots and adds the lot,
-passage and authentication fields. M4 adds the device columns, and removes the
-free-text culture and cell line columns (D58). `Model` is in
+passage and authentication fields. M4 PR 2 changes the Biospecimen columns that
+depend on `Model`. `Model` is in
 `modules/model.yaml` (M0 PR 1). Put `Device` and `InSilicoModel` in the same
 file. Put `CultureProtocol` in `modules/protocol.yaml`, next to `Protocol`, so
 that no module imports another module. Put slots that more than one file uses
@@ -69,18 +69,17 @@ biospecimen name it with `protocol_id` (PR 2, M6).
 | `flow_rate` and unit, `shear_stress` and unit, `mechanical_stimulation_type` | FDA C.9; NAMO `MicrofluidicDesign`, `MechanicalStimulation` | float and UO unit enums; enum |
 
 The coating of the culture surface (FDA C.8) and the matrix composition
-(NAMO `matrix_composition`) are `Material` rows (M7). Thus there is no
-`surface_coating` slot and no `matrix_composition` slot.
+(NAMO `matrix_composition`) are `Material` rows (M7).
 
 A differentiation protocol is a `CultureProtocol` row with `protocol_type`
 differentiation. Its name, link and `parameters_description` describe the
-method. Thus there is no `differentiation_method` slot. Map NAMO
+method. Map NAMO
 `differentiation_method` to `Protocol` (close mapping).
 
 `Device` (new; global `device_id`, D11): one row for
 each type of engineered device that hosts a model (FDA C.9). Examples: an
 organ chip, a culture insert, a multiwell plate, a microelectrode array, a
-bioreactor. Exact mapping `ndhcc:Device`. Broad mapping `COB:0001300`
+bioreactor. Broad mapping `COB:0001300`
 (device).
 
 | Slot | Required | Source |
@@ -97,13 +96,6 @@ An instrument that only makes a measurement (for example a sequencer) is not a
 `Device`. The file templates record it (`sequencing_platform`). PR 2 adds the
 link from `Model` to `Device`.
 
-Add to Biospecimen (optional):
-
-- `device_id`: the device type in which the model grew. Fill it only when
-  the `Model` row names no device or more than one device (D27).
-- `device_lot_number`: the lot of that device (`IAO:0000132`). It is a
-  separate slot from `lot_number`, which gives the lot of the source cells.
-
 Bind units to UO. Do not carry over the NAMO ISO 10991 mappings (README
 section 2, source rule).
 
@@ -116,8 +108,7 @@ of them.
 
 ### PR 2: extend `Model`
 
-One `Model` row serves many NAMs and many biospecimens (D27, D36). FUSION
-class: `ModelSystem` (a NAM system). Exact mapping `ndhcc:ModelSystem`. Broad
+One `Model` row serves many NAMs and many biospecimens (D27, D36). Broad
 mapping `OBI:0001876` (cell culture). NAMHub keeps the name `Model` from
 `main` (D43).
 
@@ -177,11 +168,17 @@ value:
 The other `three_d_architecture` values (scaffold-based, hydrogel-embedded,
 bioprinted) have no FDA term.
 
-**Biospecimen in this PR (D58).** Remove `culture_condition`, `cell_line` and
-`cellosaurus_id` from Biospecimen and `IBDBiospecimen`. The biospecimen reaches
-the values through `protocol_id` and `model_id`. Change the description of
-`culture_duration` to "Total time in culture", because it names the removed
-slot.
+**Biospecimen in this PR.** These changes depend on the new `Model` slots.
+`IBDBiospecimen` inherits them:
+
+| Element | Change | Source and anchor (candidate) |
+|---|---|---|
+| `individual_id` | Make optional. D53 says when to leave it blank. | C2M2 `biosample_from_subject` |
+| `tissue` | Make optional (D54), and change the description (D30). Source row (tissue, primary cells, cell line): the anatomical origin. Model row (organoid, engineered tissue, in vitro differentiated cells): blank when it names a `model_id`; otherwise the modeled tissue, as CELLxGENE does. | CELLxGENE `tissue`; UBERON |
+| `device_id` (new, optional) | The device type in which the model grew. README section 2 says when to fill it. | FDA C.9 |
+| `device_lot_number` (new, optional) | The lot of that device. It is a separate slot from `lot_number`, which gives the lot of the source cells. | `IAO:0000132` |
+| `culture_condition`, `cell_line`, `cellosaurus_id` | Remove (D58). The biospecimen reaches the values through `protocol_id` and `model_id`. | — |
+| `culture_duration` | Change the description to "Total time in culture", because it names the removed slot. | — |
 
 Rules:
 
@@ -201,10 +198,8 @@ Rules:
   row of the purchased item. A model made from it reaches them through
   `parent_model_id`. A biospecimen reaches them through `model_id`. Do not
   repeat them on Biospecimen rows (D27).
-- **Materials and devices.** README section 2 says which record names each one.
 
-Before this PR merges, do these steps on the live rows as a
-separate, approved step:
+**Migration** (README section 2, live data):
 
 1. Make one `Protocol` or `CultureProtocol` row for each
    `protocol_reference` value. Change a PubMed CURIE to its URL.
@@ -215,14 +210,14 @@ separate, approved step:
 4. Fill `study_id` on each row that has an `individual_id` (D49).
 5. Fill `tissue` on each row that a model Biospecimen row names (D54).
 6. Move each `culture_condition` value on `Model` and Biospecimen to a
-   `CultureProtocol` row, and name the row in `protocol_id` (D58). When the
+   `CultureProtocol` row (D58). Name the row in `Model.protocol_id`. Name it on
+   the biospecimen only when its `Model` does not name it. When the
    value names an agent that the experiment varies, make an `Exposure` row for
    the agent.
 7. Fill `model_id` on each Biospecimen row that has a `cell_line` or a
    `cellosaurus_id` (D58).
-
-After this PR merges, clear `tissue` on the live Biospecimen rows of models that
-name a `model_id` (D54). This is also a separate, approved step.
+8. Clear `tissue` on the Biospecimen rows of models that name a `model_id`
+   (D54).
 
 **Reason:** The descriptors of a model are the same for every biospecimen
 and every NAM that uses it. One row stores them once (D27). `main` already
@@ -268,15 +263,11 @@ the PR 2 tables.
 
 Do the standard checks (README section 2).
 
-- PR 1 adds two templates, and the optional `device_id` and
-  `device_lot_number` columns on Biospecimen (minor version).
-- PR 2 changes `Model`: it adds the new columns, makes `parent_model_id`
-  multivalued, makes `individual_id` optional and removes
-  `protocol_reference` and `culture_condition`. It removes `culture_condition`,
-  `cell_line` and `cellosaurus_id` from Biospecimen and `IBDBiospecimen` (major
-  version).
+- PR 1 adds two templates (minor version).
+- PR 2: the Curator diff shows only the changes in its tables (major version).
 - PR 3 adds one template (minor version).
-- README section 8, question 1 holds the record checks (D8, D45, D49, D58).
+- README section 8, question 1 holds the record checks (D8, D45, D49, D53,
+  D54, D58).
 
 ## Assumptions
 
@@ -288,10 +279,10 @@ Do the standard checks (README section 2).
    age. A model with no single known donor has no Individual row. D53 says
    when its biospecimens leave `individual_id` blank.
 3. The fields that D8 requires for in vitro models (`cell_source_type` on the
-   `Model` row, and `catalog_number` on the `Model` row or `lot_number` on the
-   source Biospecimen row) and the data-driven fields of `InSilicoModel` stay
-   optional in the schema. Curator cannot enforce a conditional requirement.
-   README section 8, question 1 covers the check.
+   `Model` row, and, for a purchased item, `catalog_number` on the `Model` row
+   or `lot_number` on the source Biospecimen row) and the data-driven fields
+   of `InSilicoModel` stay optional in the schema. Curator cannot enforce a
+   conditional requirement. README section 8, question 1 covers the check.
 4. The live `Model` and Biospecimen rows are few, so the steps in PR 2 can be
    done by hand.
 

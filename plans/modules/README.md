@@ -1,9 +1,9 @@
 # NAMHub model refactor: module plans
 
-These files are the implementation specifications for the NAMHub LinkML
-model refactor. Each module plan gives its scope, starting point, changes,
-PRs, checks, assumptions and open questions. Each plan refers to the
-decisions in section 4 as D1 to D65.
+These files are the implementation specifications for the NAMHub LinkML model
+refactor. Each module plan gives its scope, starting point, changes, PRs,
+checks and assumptions. Section 8 holds the open question. Each plan refers to
+the decisions in section 4 as D1 to D66.
 
 Two files support the plans:
 
@@ -201,8 +201,8 @@ names a material or a device.
   it. Other records reach it through key columns. Do not add a column that
   repeats a value that a key already reaches. Store a property of an enum
   value (for example the platform of an instrument model) once, on the enum
-  value. The only exceptions are the copies on files (D47) and the data use terms
-  (D57).
+  value. The only exceptions are the copies on files (D47) and the data use
+  terms (D57). These two decisions hold the rules for the copies.
 - **Keys and links.** M0 PR 2 gives the key conventions. In summary:
   - Store each relation once, on the dependent row. Do not add the reverse
     link. Example: `Assay.nam_id` links an assay to a NAM. NAMs has no
@@ -211,8 +211,8 @@ names a material or a device.
     a URL. These links are `parent_file_id`, `comparator_dataset_id`,
     `training_dataset_id`, `calibration_dataset_id`, `tuning_dataset_id`,
     `pretraining_dataset_id`, `test_dataset_id` and `evidence_dataset_id`.
-- **Placement of materials and devices (D44, D46).** Name each one on the most
-  general record for which it is true:
+- **Placement of materials, devices and protocols (D44, D46, D66).** Name each
+  one on the most general record for which it is true:
   - A material that a protocol uses is on the protocol. A material that is
     part of the model (matrix, hydrogel, scaffold, coating) is on `Model`.
   - A device in which the model is grown is on `Model`. A membrane or a
@@ -222,11 +222,23 @@ names a material or a device.
     chemico NAM has no model, so it names its substrate and plate itself.
   - `Assay` and Biospecimen name a device only when their `Model` rows name no
     device or more than one.
+  - A protocol that derives or grows the model is on `Model`. Biospecimen and
+    `NAMs` name only the protocols that their `Model` rows do not name, for
+    example a sectioning or an extraction protocol.
   - A record of what was used names the lot: `Biospecimen.material_id` (D50),
     `Biospecimen.device_lot_number`, and `material_id` on the ChIP-seq files
     (the antibodies, D51).
-- **Record types.** M12 adds an enum of template names (`target_template`).
-  After that, a PR that adds a template adds its name to this enum.
+- **Record types.** M12 adds an enum of template names (`target_template`). It
+  lists every template in `../manifests/`, also the templates that a later PR
+  adds. Only a template that is not in these plans needs a new value.
+- **Live data.** A PR that adds, removes or constrains a column lists its
+  migration. Do each migration in this sequence. Each change to live data is a
+  separate, approved step:
+  1. Before the PR merges, make a reviewed table that maps each old value to
+     its new row and column. The table also keeps the old values.
+  2. Merge the PR and register the new schemas in Synapse.
+  3. Load the new rows and values from the table.
+  4. Check the new values. Then clear the old columns.
 - **Checks for every PR:**
   - `uv run linkml-lint src/namhub/schema`
   - `uv run curator-lint src/namhub/schema/namhub.yaml`
@@ -236,7 +248,7 @@ names a material or a device.
     changing a column, a value or a key increases the major version. Adding
     optional columns or values increases the minor version. Synapse
     registration does not accept a version that is already registered. PRs that
-    are released together (M10) share one version.
+    are released together (M10 PR 2 to PR 4 and M11) share one version.
   - Example records for each template that the PR changes, validated
     against the generated Curator JSON. Valid examples must pass. Invalid
     examples must fail: a record that has only one field, a value that is
@@ -351,6 +363,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D63 | Anchors: put an NCIT term in a mapping and not in `slot_uri`. Give fields of other models that have no IRI a NAMHub-defined prefix that points to a fixed version. Give no `slot_uri` to a slot that is a key in one template and a link in others. | An NCIT term is a class and not a property. One slot has one definition, so it cannot have a different predicate in each template. |
 | D64 | An `Assertion` is required for each value that a tool extracts automatically. For manual entry, one assertion for the record is sufficient. The source location is one type and location pair. NAMHub does not store the FUSION IRI of a record. | Automatic values need evidence for each value. The pair covers all source types. FUSION keeps the NAMHub ID. |
 | D65 | If draft PR #28 merges: keep `biological_replicate_group` and do not add the replicate number; keep `control_role` and do not add `exposure_role`; allow platform and layout lists on processed files only when a file can have no Level 1 file in NAMHub. | A reproducibility check needs the group. Two slots with one purpose make searches incomplete. Level 1 files hold the platform and the layout. |
+| D66 | A protocol is on the most general record for which it is true. Biospecimen and `NAMs` name only the protocols that their `Model` rows do not name. | The same rule as for materials and devices (D44, D46). Each link is stored once (D27). |
 
 ## 5. Starting point
 
@@ -423,20 +436,24 @@ If `main` changes before a module PR starts, the PR starts from the latest
 2. M7 adds the `Material` record and then the `Protocol` record. M3, M4, M6,
    M8 and M10 link to them.
 3. M5, M6 and M10 change the existing record and sequencing templates. M6 and
-   M10 follow M7.
+   M10 follow M7. M11 follows M10 PR 2, because the file columns need
+   `File.dataset_id`. Release M11 together with M10 PR 2 to PR 4, so that the
+   file templates change once.
 4. M1 is small and independent. It adds `Investigation`, which Studies links to.
-   M11 is small and follows M10 PR 2, because the file columns need
-   `File.dataset_id`.
-5. M4 follows M6 and M7. M4 PR 1 adds `CultureProtocol` and `Device`. M4 PR 2
-   extends `Model`, which links to both. M4 PR 3 adds `InSilicoModel`.
-6. M3 follows M4 PR 2, because NAMs links to `Model`, `Device` and `Material`.
-7. M12 follows M3, because `CurationProfile` uses the `nam_kind` enum. It also
-   needs the M0 mappings file (D31).
-8. M2 adds `Assay`. M2 follows M1, M3 and M4 PR 2, because Assay links to
+5. M8 follows M5, M6 and M7, and comes before M4 PR 2. The M4 PR 2 migration
+   makes `Exposure` rows, and they then have all the M8 columns.
+6. M4 follows M6 and M7. M4 PR 1 adds `CultureProtocol` and `Device`. M4 PR 2
+   extends `Model`, which links to both, and changes the Biospecimen columns
+   that depend on `Model`. M4 PR 3 adds `InSilicoModel`.
+7. M3 follows M4 PR 2, because NAMs links to `Model`, `Device` and `Material`.
+   It also follows M11, which adds `NAMs.access_requirement_id`.
+8. M12 follows M3, because `CurationProfile` uses the `nam_kind` enum. It
+   follows M10 PR 3, because a computed `Assertion` names a
+   `ComputationalProtocol`. It also needs the M0 mappings file (D31).
+9. M2 adds `Assay`. M2 follows M1, M3 and M4 PR 2, because Assay links to
    Studies, NAMs, `Model` and `Device`. `Assay.context_of_use_id` is a key
    column from the start; its link check starts when M9 PR 1 adds
    `ContextOfUse`.
-9. M8 follows M4, M5 and M6.
 10. M9 follows M3, M4, M7, M8 and M12.
 
 ## 8. Record checks and open questions across modules
@@ -447,52 +464,65 @@ If `main` changes before a module PR starts, the PR starts from the latest
 
    **(i) Rules about one record.** LinkML can state them, and
    `linkml-validate` enforces them (section 3):
-   - M4: the data-driven fields of `InSilicoModel` when `model_form` is
-     data-driven or hybrid.
+   - M2: a `NAMPortalDataset` row has an `assay_id` when a NAMHub study
+     produced the data. A blank value is correct only for an external reference
+     dataset.
+   - M4: an `InSilicoModel` row has `model_inputs`, `model_outputs` and
+     `model_architecture` when `model_form` is data-driven or hybrid.
    - M4: a row of `Model` with `cell_line` or `cellosaurus_id` has
-     `model_type` cell line (D45).
+     `model_type` cell line, and a row with `model_type` cell line has a
+     `cell_line` (D45).
    - M4: a row of `Model` with an `individual_id` has a `study_id` (D49).
-   - M6: each Biospecimen row has an `individual_id` or a `model_id` (D53), and
-     a `tissue` or a `model_id` (D54).
-   - M6: a Biospecimen row with `biospecimen_type` cell line has a `model_id`
-     (D58). This rule starts with M4 PR 2.
+   - M4: each Biospecimen row has an `individual_id` or a `model_id` (D53), and
+     a `tissue` or a `model_id` (D54). A row with `biospecimen_type` cell line
+     has a `model_id` (D58). These rules start with M4 PR 2.
    - M8: each Exposure row names exactly one of `biospecimen_id` and
      `individual_id`.
+   - M8: a `TestArticle` for a chemical has at least one of `agent`, `chebi_id`,
+     `pubchem_cid` and `dtxsid`.
    - M9: an `AssessmentResult` has `result_value` or `value_text`, and has
      `outcome` when it names a criterion.
+   - M9: an `AcceptanceCriterion` has a `threshold_upper` when
+     `comparator_operator` is within range.
+   - M9: a `CredibilityAssessment` has a `validation_status` when
+     `credibility_framework` is the FDA NAM guidance.
 
    **(ii) Rules across records.** LinkML cannot state them, and the LinkML
    validators do not check them (section 3):
    - Every key link names an existing row. The links are the rows of
      `../manifests/keys_and_links.csv` that have a `Links To` value. A link
      that can point outside NAMHub is checked only when it is a Synapse ID.
-     D26 counts values reached through keys as present, so a broken link is
-     missing data.
+     A link to a study-scoped ID is checked together with its `study_id` (for
+     example the donor of a `Model`, D49). D26 counts values reached through
+     keys as present, so a broken link is missing data.
    - M1: the prefix of each `landscape_id` is an `investigation_id`.
    - M2, M10: each `assay` value of a file is one of the `assay` values of the
      Assay that the file reaches through `dataset_id` and `assay_id`.
    - M4: for a Biospecimen row with `biospecimen_type` cell line or primary
-     cells that names a `model_id`, the `Model` row has a `cell_source_type`,
-     and the Biospecimen row has a `lot_number` or the `Model` row has a
-     `catalog_number` (D8).
-   - M4: the `study_id` and `individual_id` of a `Model` row together name
-     an existing Individual row (D49).
+     cells that names a `model_id`, the `Model` row has a `cell_source_type`.
+     Also, a `Model` row with a `vendor` (a purchased item) has a
+     `catalog_number`, or each Biospecimen row that is its source material has
+     a `lot_number` (D8).
    - M6: each `Material` row that a Biospecimen names has a `lot_number`
      (D50).
-   - M6: a Biospecimen row with no `tissue` names a `Model` that has a `tissue`
-     (D54). A row with no `individual_id` names a `Model` that has no donor or
-     whose donor is in a different study (D53).
+   - M4: a Biospecimen row with no `tissue` names a `Model` that has a `tissue`
+     (D54). This rule starts with M4 PR 2.
    - No identifier names two different rows in one study, and no global
      identifier names two different rows.
    - D47: each context value on a file equals a value of its source record
      (M10, M11).
-   - D57: the `data_use_modifiers` of a dataset include the terms of each AR that
-     it names (M11).
+   - D57: the `data_use_modifiers` of a dataset include the terms of each AR
+     that it names (M11).
    - M8: `exposure_agent` equals the `test_article_name` of the row that
      `test_article_id` names.
-   - M12: each `Assertion` names an existing record and field, its `value`
-     equals the value in that record, and a value from a run with `agent_type`
-     `data_analysis_pipeline` or `computational_model` names a protocol.
+   - M12: each `Assertion` names an existing record, and an existing field when
+     `target_field` is not blank. When a field has assertions with
+     `resolution_state` resolved or provisional, at least one of them that is
+     not `curator_rejected` has the value of the record. The check reports the
+     other values as conflicts, not as errors.
+   - M12: an `Assertion` from a run with `agent_type` `data_analysis_pipeline`
+     or `computational_model` has a `protocol_id`. Each other `Assertion` has
+     a `source_id`.
    - M9: when `credibility_framework` is an in silico framework (FDA CDRH 2023,
      FDA AI draft or OECD (Q)SAR), `in_silico_model_id` and `model_risk` have
      values, and the linked `ContextOfUse` has `model_influence` and
@@ -508,13 +538,8 @@ If `main` changes before a module PR starts, the PR starts from the latest
    - D29: the missing-value copies in each enum match the shared set.
    - D31: each mapping in the schema has a row in the SSSOM file.
 
-   **Method (D61).** State group (i) as LinkML `rules`, `exactly_one_of` and
-   `any_of` in the schema. `gen-curator` drops them, so the Curator output does
-   not change. Implement group (ii) as a custom `linkml-validate` plugin that
-   reads `unique_keys` and the link slots from the schema. Run one
-   `linkml-validate` command on records exported from Synapse (Curator keys
-   mapped back to slot names). If linkml-curator adds conditional rules,
-   Curator can enforce group (i) at entry with no change to the schema.
+   **Method.** D61 gives it. Run one `linkml-validate` command on records exported
+   from Synapse, with the Curator keys mapped back to slot names.
 
-   **Open:** who owns the export and the validation run. The owner is not
-   selected yet. No module PR depends on the answer.
+   **Open:** who owns the export and the validation run. No module PR depends on
+   the answer.

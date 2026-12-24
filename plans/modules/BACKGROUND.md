@@ -3,7 +3,7 @@
 This file gives the background of the module plans: the sources that were
 read, what each standard gives and does not give, and where each standard or
 guidance item is in the NAMHub model. The [README](README.md) holds the
-decisions (D1 to D65) and the rules. The module plans (M0 to M12) hold the
+decisions (D1 to D66) and the rules. The module plans (M0 to M12) hold the
 slots. When this file disagrees with a module plan, the module plan is
 correct.
 
@@ -164,7 +164,7 @@ which has no numbers.
 | C.2 Statistical methods, classification criteria | M3 `statistical_method`, `result_classification_criteria`; M9 `AcceptanceCriterion` |
 | C.3 Predictive performance | M9 `AssessmentResult` |
 | C.4 Working duration, lot-to-lot stability | M3 `assay_working_duration`; M9 `AssessmentResult` (lot-to-lot stability); lots in M6 and M7 |
-| C.5 Cell source, vendor, catalog number, lot, authentication | M4 `Model` (`cell_source_type`, `vendor`, `catalog_number`, `cell_line`, `cellosaurus_id`, `parent_model_id`); Biospecimen `lot_number`, `authentication_method` |
+| C.5 Cell type, source (commercial or patient-derived), catalog and batch number, isolation and differentiation methods, species | M4 `Model` (`cell_source_type`, `vendor`, `catalog_number`, `cell_line`, `cellosaurus_id`, `parent_model_id`, `protocol_id`, `species`); Biospecimen `lot_number`. `authentication_method` comes from NAMO, not from the guidance |
 | C.6 Donor variability and phenotype | M5 `Individual`, `Diagnosis`, through `Biospecimen.individual_id` or the donor link of `Model` |
 | C.7 Reference compounds and controls | M8 `Exposure.control_role`, `ReferenceCompoundSet`, `ReferenceCompound` |
 | C.8 Medium, serum, antibiotics, passage, incubator, coatings | M4 `CultureProtocol`; M7 `Material`; Biospecimen `passage_number`, `material_id` |

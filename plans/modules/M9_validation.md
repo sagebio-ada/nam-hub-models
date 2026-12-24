@@ -125,7 +125,7 @@ result is a true/false column. Several results for one target can coexist.
 Which results are rows: a result that a context of use or a credibility
 claim depends on is a row. High-volume values (for
 example the RNA integrity number of each biospecimen) stay in a QC report
-file. Add the value `qc_report` to `SupportingFileTypeEnum` for these
+file. M10 PR 2 adds the value `qc_report` to `SupportingFileTypeEnum` for these
 files. A summary result row can name the file in `results_file_id`.
 
 **Reason for `outcome`:** A categorical result cannot be compared with a
@@ -265,15 +265,10 @@ context-of-use slots use the v2 context-of-use module.
 | `CredibilityAssessment.model_risk`, `.model_risk_rationale` | `ModelRisk.risk_level`, `.rationale` |
 | `CredibilityAssessment.limitations` | `Limitation` |
 
-The FUSION value `not_assessed` maps to the D29 missing values of
-`model_influence`, `decision_consequence` and `model_risk` in SSSOM (D37).
-The NAMHub enums keep the D29 values.
-
 ## Checks
 
 - The checks in README section 2.
-- Each PR's Curator diff shows only its new templates. PR 1 also shows the
-  `qc_report` value of `SupportingFileTypeEnum`.
+- Each PR's Curator diff shows only its new templates.
 - README section 8, question 1 holds the record checks of these templates.
 
 ## Assumptions

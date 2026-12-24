@@ -27,29 +27,20 @@ assign ARs from annotations (D57).
 
 ## Changes
 
-One PR, after M10 PR 2, because the file columns need `File.dataset_id`. Put the
-new template in `modules/governance.yaml`. Put `access_requirement_id` and
+One PR, after M10 PR 2, because the file columns need `File.dataset_id`. Release
+it together with M10 PR 2 to PR 4 (one major version). Put the new template
+in `modules/governance.yaml`. Put `access_requirement_id` and
 `data_use_modifiers` in `core.yaml` (M0 PR 1 rule).
 
 | Element | Change | Source and anchor (candidate) |
 |---|---|---|
 | `AccessRequirement` (new template) | Slots: `access_requirement_id` (Synapse AR ID; global), `contributor_name`, `contribution_date`, `study_id` and `data_use_modifiers` (reuse the slot and enum): the terms of this AR. | MC2 `AccessRequirement` (names in NAMHub snake_case); Synapse AR |
 | `access_requirement_id` link (new, multivalued) on NAMPortalDataset and NAMs | Multivalued, because Synapse allows more than one AR on an entity. | MC2 `AccessRequirementKey` |
-| NAMs | Remove `access_type`, `access_requirements`, `data_use_modifiers` and `license`. NAMs keeps `access_requirement_id` and `acknowledgement_statements`. The FUSION NAM has one `access_condition` link, and the four removed values come from it. NAMPortalDataset keeps its access fields. | FUSION `access_condition` |
-| `data_use_modifiers` (new) on `File` | Optional, multivalued. A copy of the terms of the dataset, for filters (D47). It is pulled automatically, and submitters do not enter it. When the file names its own AR, the terms come from that AR. | GA4GH DUO |
+| NAMPortalDataset | `data_use_modifiers` and `conditions_of_access` stay. They are the source of the data use terms (D57). | GA4GH DUO |
+| `data_use_modifiers` (new) on `File` | Optional, multivalued. A copy (D57). M10 gives its source. | GA4GH DUO |
 | `access_requirement_id` (new) on `File` | Optional, multivalued. Fill it only when the AR of the file differs from the AR of its dataset. | MC2 `AccessRequirementKey` |
 
-### Where the data use terms are (D57)
-
-| Record | `data_use_modifiers` | `conditions_of_access` |
-|---|---|---|
-| NAMPortalDataset | Stays. All the terms of the dataset, for open and controlled data. This is the source for users and filters. | Stays |
-| `File` | New. A copy of the terms of its dataset, or of its own AR | — |
-| `AccessRequirement` | New. The terms of this AR | — |
-| NAMs | Removed. A NAM is a method, and the data are in datasets | Not present |
-
-The terms of a dataset include the terms of each AR that it names. An open
-dataset has no AR, but it can have terms, so the AR alone is not sufficient.
+M3 removes the access columns of `NAMs`.
 
 ### FUSION mapping
 
@@ -63,13 +54,7 @@ and the dataset rows hold the link (one direction, README section 2).
 ## Checks
 
 - The checks in README section 2.
-- The Curator diff shows only these changes:
-  - The new `AccessRequirement` template.
-  - NAMPortalDataset and NAMs gain an optional link column.
-  - Each file template gains `access_requirement_id` and `data_use_modifiers`
-    (optional).
-  - NAMs loses `access_type`, `access_requirements`, `data_use_modifiers`
-    and `license` (major version: columns are removed).
+- The Curator diff shows only the changes in the table above.
 
 ## Assumptions
 

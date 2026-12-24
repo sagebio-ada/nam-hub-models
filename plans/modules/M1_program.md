@@ -67,7 +67,7 @@ constrained).
 One funded center's programme of studies. `class_uri` `OBI:0000066`
 (investigation). FUSION and ISA use the same IRI for a study. The exact mappings
 keep the two apart: `Studies` maps to `ndhcc:Study` and `isa:study`. Exact
-mappings: `ndhcc:Investigation` and `isa:investigation` (D33).
+mapping: `isa:investigation`.
 
 | Slot | Required | Range | Description | Anchor / FUSION slot |
 |---|---|---|---|---|
@@ -82,9 +82,8 @@ An investigation reaches its grants through its studies.
 
 - Give each `study_design` and `experimental_factor` value a `meaning` that
   OLS confirms.
-- Before this PR merges, map the current `institution` and
-  `funding_agency` values in the live tables to the enum values. Update the
-  live tables as a separate, approved step.
+- **Migration** (README section 2, live data): map the current `institution` and
+  `funding_agency` values in the live tables to the enum values.
 
 **Reason for `experimental_factor`:** Studies has no field for the
 experimental factors of a study. ISA records them as study factors.
@@ -93,20 +92,9 @@ experimental factors of a study. ISA records them as study factors.
 will host controlled-access data (D12). dbGaP and CRDC submission need these
 values for controlled human data.
 
-**Not changed (D59):**
-
-- `Studies.institution` stays. The lead institution of a study can differ from
-  the organization of its investigation, and People does not have a row for
-  each study lead.
-- `People.grant_id` and `Publications.grant_id` stay. A person or a publication
-  can have a grant that is not the grant of its study, so these values do not
-  repeat `Studies.grant_id`.
-- `Publications.dataset_alias` stays an accession. It also names datasets that
-  NAMHub does not hold.
-- `Studies.nams_tech_focus` stays free text. `NAMs.nam_kind` (M3) gives the
-  controlled value for each NAM.
-- `People.email` stays. The People table is not public, and the portal does not
-  show it.
+**Not changed:** D59 lists the slots of the portal tables that stay as they are.
+`NAMs.nam_kind` (M3) gives the controlled value beside the free text of
+`Studies.nams_tech_focus`.
 
 **Reason for the enums:** One column holds both the display name and the
 ROR ID, as `FunderEnum` does now. A separate ROR column must stay in step
@@ -114,21 +102,12 @@ with a multivalued name column, and the two lists can disagree. The PR #22
 templates that `FunderEnum` comes from are now on `main`, so
 `funding_agency` can use it.
 
-Studies holds the grant and the metadata licence for every dataset and
-file of the study. It also holds the lead institution (M0 FAIR field map).
+The M0 FAIR field map shows which FAIR fields Studies holds.
 
 ## Checks
 
 - The checks in README section 2.
-- The Curator diff shows only these changes:
-  - Studies gains `study_design`, `experimental_factor`, `metadata_license`,
-    `deidentification_type`, `deidentification_method` and `dbgap_accession`
-    (optional).
-  - The new `Investigation` template.
-  - Studies gains `investigation_id` (required), and loses `funding_agency`.
-    `grant_id` becomes multivalued.
-  - `institution` becomes an enum on Studies and People.
-  - `funding_agency` becomes an enum on Grants.
+- The Curator diff shows only the changes in the tables above (major version).
 - README section 8, question 1 holds the check of the `landscape_id` prefix.
 - Publications does not change in this module.
 - Generate `docs/landscape-dictionary.md` again (`just gen-landscape-dict`,

@@ -11,7 +11,7 @@ in [`../manifests/`](../manifests/). The sources are in
   #19, #27 and #30 (README section 5).
 - **Status:** "Existing" means that the class is in the starting point.
   "New" means that a plan adds it.
-- **Decisions:** D1 to D65 are in the [README](README.md), section 4.
+- **Decisions:** D1 to D66 are in the [README](README.md), section 4.
 
 **Changes that apply to every existing schema:**
 
@@ -62,10 +62,10 @@ in [`../manifests/`](../manifests/). The sources are in
 |---|---|---|---|---|
 | ContextOfUse | New | M9 | Question, statement, decision supported, model influence, decision consequence, use tags | D38 |
 | AcceptanceCriterion | New | M9 | One threshold for a metric, set before the results | D17 |
-| AssessmentResult | New | M9 | One result for each target, metric and data split, with its confidence interval.  | D17 |
-| CredibilityAssessment | New | M9 | One row for each NAM, context of use and framework.  | D9, D16, D40 |
+| AssessmentResult | New | M9 | One result for each target, metric and data split, with its confidence interval. | D17 |
+| CredibilityAssessment | New | M9 | One row for each NAM, context of use and framework. | D9, D16, D40 |
 | CredibilityEvidence | New | M9 | One row for each evidence item, with its comparator data | D40 |
-| AICredibilityAssessment | New | M9 | CredibilityAssessment plus the FDA AI draft fields.  | D9 |
+| AICredibilityAssessment | New | M9 | CredibilityAssessment plus the FDA AI draft fields. | D9 |
 | AccessRequirement | New | M11 | Synapse access requirement and its data use terms | D12, D57 |
 | Assertion, CurationRun, CurationProfile | New | M12 | The evidence for each metadata value, the curation run and its rules | D32, D42 |
 
@@ -74,7 +74,7 @@ in [`../manifests/`](../manifests/). The sources are in
 | Schema | Status | Plan | Changes | Decisions |
 |---|---|---|---|---|
 | File (abstract) | Existing | M10, M11 | Add `dataset_id`, `size_in_bytes`, `sha256`, `file_data_type`, `compression_format`. Keep the eight context columns. M11 adds `data_use_modifiers` (a copy) and `access_requirement_id` | D27, D39, D47, D55, D57 |
-| SupportingFile | Existing | M7, M9 | Add `protocol_id`. Add the type `qc_report` | D21, D24 |
+| SupportingFile | Existing | M10, M11 | Add `protocol_id`. Add the type `qc_report` | D21, D24 |
 | Sequencing (abstract) | Existing | M10 | Replace `protocol_link` with `protocol_id`. Move `sequencing_platform` and `library_layout` to Level 1 | D24 |
 | SequencingLevel1 (abstract) | Existing | M10 | Add `paired_file_id`, `read_length`, `library_name`. Remove the read indicator value `R1&R2` | D19, D52 |
 | SequencingLevel2 (abstract) | Existing | M10 | Replace the workflow fields with `protocol_id` (required). Add `genome_annotation_url` | D24 |
@@ -89,5 +89,5 @@ in [`../manifests/`](../manifests/). The sources are in
 
 ## Open questions
 
-Each module plan lists its open questions. README section 8 names the ones that
-affect more than one module.
+README section 8 holds the open question: who owns the export and the validation
+run.

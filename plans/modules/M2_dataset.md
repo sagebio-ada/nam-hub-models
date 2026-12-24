@@ -47,7 +47,7 @@ removed).
 ### `Assay` (new; study-scoped `study_id` + `assay_id`)
 
 The pinned FUSION version has an Assay class with the same meaning (D33).
-`class_uri` `OBI:0000070`. Exact mappings: `ndhcc:Assay` and `isa:assay`.
+`class_uri` `OBI:0000070`. Exact mapping: `isa:assay`.
 
 | Slot | Required | Range | Description | Anchor / FUSION slot |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ The pinned FUSION version has an Assay class with the same meaning (D33).
 | `assay` | yes | `AssayEnum`, multivalued (existing slot; OBI `meaning`, D5) | The assay technology. An assay that combines technologies (for example a multiome assay) has one value for each. Moved from Datasets. | `technology_type` |
 | `species` | yes | `SpeciesEnum`, multivalued (existing slot) | Species of the material that the assay measures. Moved from Datasets. | `species` |
 | `model_id` | no | multivalued; link → Model | The models that the assay runs on. | `runs_on` |
-| `device_id` | no | multivalued; link → Device | The device types that the assay runs on. Fill it only when the `Model` rows name no device or more than one (README section 2). | `runs_on` |
+| `device_id` | no | multivalued; link → Device | The device types that the assay runs on. README section 2 says when to fill it. | `runs_on` |
 | `landscape_id` | no | link → Landscape (existing slot) | The Landscape plan row that the assay fulfils. | Assay `landscape_id` |
 
 The Assay has no protocol slot. Each Level 1 file and each Biospecimen row
@@ -112,18 +112,15 @@ dataset links) names the Synapse Dataset entity, that is, the
 Comparator data is not a slot of the dataset record. `CredibilityEvidence`
 records it (D40, M9).
 
-The dataset FAIR fields need no other new columns. `NAMPortalDataset`
-holds `license` and `creator`. Studies holds the grant, the lead institution and
-the metadata licence (D28). People holds the contact. The M0 FAIR field map
-gives each field and its key path.
+The dataset FAIR fields need no other new columns. The M0 FAIR field map gives
+each field and its key path.
 
 File membership comes from `File.dataset_id` (M10). C2M2:
 `file_in_collection`.
 
 ### Migration
 
-Before this PR merges, do these steps on the live datasets as a separate,
-approved step:
+Use the sequence in README section 2 (live data):
 
 1. For each `NAMPortalDataset` record from a NAMHub study, find or make the
    `Assay` row that produced it. `nam_id` and `species` come from the dataset.
@@ -139,13 +136,8 @@ approved step:
 ## Checks
 
 - The checks in README section 2.
-- The Curator diff shows only these changes:
-  - The new `Assay` template.
-  - `NAMPortalDataset` gains `assay_id`, `dataset_processing_level`,
-    `dataset_item_count` and `dataset_size_in_bytes`.
-  - `NAMPortalDataset` loses `nam_id`, `species`, `funder` and
-    `disease_focus`.
-  - The `Datasets` table is retired.
+- The Curator diff shows only the changes in the tables above, and the `Datasets`
+  table is retired (major version).
 - README section 8, question 1 holds the check of the file `assay` values.
 
 ## Assumptions

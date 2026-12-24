@@ -38,7 +38,7 @@ One PR. The Curator output changes (major version: a value changes).
 
 | Element | Change | Anchor (candidate) |
 |---|---|---|
-| `SexEnum` | Keep "unknown" and give it its term. Add "not reported" and "not applicable" from the shared set (D29). M0 PR 3 adds them if it runs first. Reason: "unknown" (not known or not determined) and "not reported" (not given by the submitter) are different gaps. | `NCIT:C17998`, `NCIT:C43234`, `NCIT:C48660` |
+| `SexEnum` | Keep "unknown" and give it its term. Add "not reported" and "not applicable" from the shared set (D29). M0 PR 3 adds them. Reason: "unknown" (not known or not determined) and "not reported" (not given by the submitter) are different gaps. | `NCIT:C17998`, `NCIT:C43234`, `NCIT:C48660` |
 | `ethnicity` | Bind to an enum, with the D29 missing values. | OMB 1997 categories (D60): `NCIT:C17459` Hispanic or Latino, `NCIT:C41222` Not Hispanic or Latino |
 | `race` (new, optional) on `Individual` | New `RaceEnum`, multivalued, with the D29 missing values. Multivalued, because the OMB 1997 standard lets a person select more than one. Reason: GDC, dbGaP and C2M2 have the field. | OMB 1997 categories (D60): `NCIT:C41259` American Indian or Alaska Native, `NCIT:C41260` Asian, `NCIT:C16352` Black or African American, `NCIT:C41219` Native Hawaiian or Other Pacific Islander, `NCIT:C41261` White |
 | `strain_rrid` (new, optional) on `Individual` | The RRID of the animal strain (for example an IMSR or MGI record). Pattern `^RRID:\S+$`. `strain` keeps the name. | Research Resource Identifier |
@@ -75,9 +75,9 @@ changes:
 
 ## Assumptions
 
-1. Existing rows in datasets that are already ingested can be re-mapped by
-   hand to the new `sex` value and to the `ethnicity` and
-   `reported_ancestry` enums.
+1. Migration (README section 2, live data): existing rows in datasets that are
+   already ingested can be re-mapped by hand to the new `sex` value and to the
+   `ethnicity` and `reported_ancestry` enums.
 2. Animal comparator Individuals (D10) need only `species`, `strain`,
    `strain_rrid`, `genotype` and `sex`.
 

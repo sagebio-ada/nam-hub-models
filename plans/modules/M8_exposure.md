@@ -11,8 +11,8 @@ exposure can be a chemical, a biological agent, a genetic perturbation or a
 physical stimulation. Record the reference compounds
 that benchmark a NAM (FDA C.7).
 
-This module runs after M4, M5, M6 and M7. It reuses the shared agent enum
-(M5) and `timepoint_reference_event` (M6).
+This module runs after M5, M6 and M7, and before M4 PR 2. It reuses the shared
+agent enum (M5) and `timepoint_reference_event` (M6).
 
 ## Starting point
 
@@ -88,7 +88,8 @@ New slots (all optional):
 
 The key becomes `study_id` + `biospecimen_id` + `individual_id` +
 `exposure_order`. Do not add an `exposure_id`: the composite key names the
-row, and a file reaches its exposures through `biospecimen_id`.
+row. A file reaches its exposures through `biospecimen_id`, and in vivo
+exposures through the `individual_id` of the biospecimen.
 
 **Co-culture.** Use an `Exposure` row with `exposure_type` co-culture when
 the biospecimens of an experiment differ in the co-culture. When the

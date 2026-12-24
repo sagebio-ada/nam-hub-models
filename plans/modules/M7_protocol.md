@@ -12,9 +12,9 @@ D51, D56
    or that is part of a model is stored once, with its type, vendor, catalog
    number and lot. Rows name it with `material_id` (D44).
 
-This module adds the two templates and the link from SOP documents. Each user
-module (M3, M4, M6, M8, M10) adds its own `protocol_id` and `material_id`
-links. `../manifests/keys_and_links.csv` lists them.
+This module adds the two templates. Each user module (M3, M4, M6, M8, M10)
+adds its own `protocol_id` and `material_id` links.
+`../manifests/keys_and_links.csv` lists them.
 
 ## Starting point
 
@@ -39,7 +39,7 @@ the templates in new files, `modules/material.yaml` and
 `modules/protocol.yaml`. Put `material_id`, `protocol_id` and
 `biocompatibility_assessment` in `core.yaml`, because several modules use them
 (M0 PR 1 rule). The Curator output changes
-(minor version: new templates and one optional column).
+(minor version: new templates).
 
 ### PR 1: `Material` (new; global `material_id`)
 
@@ -119,13 +119,6 @@ version keep their link to it.
 Give each `protocol_type` value an OBI `meaning` after the OLS check. Record
 a value with no term as NAMHub-minted.
 
-### PR 2: `SupportingFile`
-
-Add `protocol_id` (optional). It links an SOP document
-(`supporting_file_type` = protocol) to its `Protocol` record. The document
-names the protocol. The protocol does not list its documents (one
-direction, README section 2).
-
 **Reason:** One protocol serves many models, biospecimens, exposures and
 files. A record stores its type, version and parameters once, and a correction
 is made once (D27). Before this module, the only protocol data was a URL that
@@ -146,8 +139,7 @@ Slot mappings to the pinned FUSION version:
 
 - The checks in README section 2.
 - PR 1: the Curator diff shows only the new `Material` template.
-- PR 2: the Curator diff shows only the new `Protocol` template and the
-  optional `protocol_id` column on `SupportingFile`.
+- PR 2: the Curator diff shows only the new `Protocol` template.
 
 ## Assumptions
 
