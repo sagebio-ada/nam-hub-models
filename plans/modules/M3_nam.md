@@ -1,7 +1,7 @@
 # M3 nam: NAM catalog
 
-**Decisions (README section 4):** D2, D4, D7, D11, D24, D27, D30, D31, D33,
-D35, D36, D41, D43, D44, D46
+**Decisions (README section 4):** D2, D4, D7, D10, D11, D24, D27, D30, D31,
+D33, D35, D36, D41, D43, D44, D46, D56, D62
 
 ## Scope
 
@@ -47,8 +47,8 @@ Add or change:
 
 | Slot | Source and anchor (candidates) | Range | Notes |
 |---|---|---|---|
-| `nam_kind` (new, required) | The pinned FUSION version (D33): `NAMKindEnum`. FUSION `nam_kind` (D41). | enum, one value | Values: `in_vitro_cellular_system`, `organoid`, `microphysiological_system`, `in_chemico_system`, `in_silico_model`, `in_vivo_system`, `composite_nam`. A composite NAM names its parts in `component_nam_id`. |
-| `namo_id` (keep) | NAMO concrete class (mappings at the pinned commit, D7; relation and review state in the SSSOM file, D31). FUSION `namo_term`. | text (existing pattern) | The NAMO class gives the NAMO category. Use a NAMO concrete class, for example TwoDCellCulture, CellLineModel, ThreeDCellCulture, Organoid, CoCulture, OrganOnChip, TissueOnChip, QSARModel, PBPKModel, MLModel, DigitalTwin or MetabolicModel (see open question 2). |
+| `nam_kind` (new, required) | The pinned FUSION version (D33): `NAMKindEnum`. FUSION `nam_kind` (D41). | enum, one value | Values: `in_vitro_cellular_system`, `organoid`, `microphysiological_system`, `in_chemico_system`, `in_silico_model`, `composite_nam`. The FUSION value `in_vivo_system` is left out: an animal is an Individual and not a NAM (D62). A composite NAM names its parts in `component_nam_id`. |
+| `namo_id` (keep) | NAMO concrete class (mappings at the pinned commit, D7; relation and review state in the SSSOM file, D31). FUSION `namo_term`. | text (existing pattern) | The NAMO class gives the NAMO category. Use a NAMO concrete class, for example TwoDCellCulture, CellLineModel, ThreeDCellCulture, Organoid, CoCulture, OrganOnChip, TissueOnChip, QSARModel, PBPKModel, MLModel, DigitalTwin or MetabolicModel. Do not use `AnimalModel` (D62). |
 | `study_id` (change, required) | FUSION `developed_by_study` (D35) | link to Studies | The study that develops the NAM. Other studies use the NAM through `Assay.nam_id` (M2). `nam_id` stays global. |
 | `model_id` (new) | FUSION `uses_system` (D36, D43) | `model_id`, multivalued | The models that the NAM specifies (M4). They hold species, tissue, cell type, modeled disease, modeled phenotype and cell line. |
 | `device_id` (new) | FUSION `uses_system` (D36, D46) | `device_id`, multivalued | The device types that the NAM specifies (M4). README section 2 says when to fill it. |
@@ -56,6 +56,9 @@ Add or change:
 | `physiological_features_assessed`, `human_relevance_rationale` (new) | FDA NAM guidance section B | text | `see_also` and `source` |
 | `endpoints_measured` (keep) | FDA NAM guidance section B (functional readouts) | text, multivalued | Add `see_also` and `source`. The FDA functional readouts are the endpoints that this slot holds, so no second slot is added (D27). |
 | `detection_method`, `statistical_method`, `result_classification_criteria` (new) | FDA C.1, C.2 | text | |
+| `instrumentation` (new) | FDA C.1 (D56) | text | The instruments that measure the readouts. The sequencing files record their own instrument model in `sequencing_platform`. |
+| `material_compatibility` (new) | FDA C.1 (D56) | text | The compatibility of the materials with the assay measurements and the test substances. |
+| `variability_sources` (new) | FDA C.1 (D56) | text | The steps or processes that can introduce assay variability. |
 | `assay_working_duration` and `_unit` (new) | FDA C.4 | float and `TimeUnitEnum` (UO) | |
 | `parent_nam_id` (new) | `prov:wasDerivedFrom` | `nam_id`, multivalued | NAM that this NAM is adapted from |
 | `component_nam_id` (new) | `BFO:0000051` has part | `nam_id`, multivalued | For example, the single-organ models of a multi-organ chip |
@@ -78,6 +81,10 @@ Remove:
 M11 removes the four access columns of `NAMs` and adds `access_requirement_id`.
 
 Keep `development_status`. M0 PR 2 adds the anchors of the kept slots.
+
+There is no slot for the model architecture terms of the FDA guidance (for
+example spheroid). They translate to values on `Model` and `Device`. M4 PR 2
+gives the translation table.
 
 Update the columns of syn75404716 as a separate, approved step.
 
@@ -108,13 +115,4 @@ added and removed `NAMs` columns in the tables above.
 
 ## Open questions
 
-1. The FDA guidance lists these model architectures: monoculture, coculture,
-   spheroid, organoid, reconstructed tissue and organ-chip. They overlap
-   `nam_kind` and the M4 `Model` slots `three_d_architecture` and
-   `coculture_configuration`. Add a separate slot for them?
-   Recommendation: no. Record the FDA terms as mappings on the values of
-   those M4 slots.
-2. NAMO has `AnimalModel`, and `nam_kind` has `in_vivo_system`. An animal
-   model is not a NAM, and D10 records animals as Individuals with
-   comparator datasets. Allow `AnimalModel` as a `namo_id` value and
-   `in_vivo_system` as a `nam_kind` value? Recommendation: no.
+None.

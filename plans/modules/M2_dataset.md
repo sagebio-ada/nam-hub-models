@@ -113,9 +113,9 @@ Comparator data is not a slot of the dataset record. `CredibilityEvidence`
 records it (D40, M9).
 
 The dataset FAIR fields need no other new columns. `NAMPortalDataset`
-holds `license` and `creator`. Studies holds the grant and the metadata
-licence (D28). Investigation holds the institution (M1). People holds the
-contact. The M0 FAIR field map gives each field and its key path.
+holds `license` and `creator`. Studies holds the grant, the lead institution and
+the metadata licence (D28). People holds the contact. The M0 FAIR field map
+gives each field and its key path.
 
 File membership comes from `File.dataset_id` (M10). C2M2:
 `file_in_collection`.

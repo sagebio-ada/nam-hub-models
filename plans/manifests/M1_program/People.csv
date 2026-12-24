@@ -8,5 +8,5 @@ M1 program,People,study_id,Study identifier linking to the Studies table (syn754
 M1 program,People,grant_id,Grant identifier linking to the Grants table (syn75404715).,Links the record to its grant (FAIR rubric metric 6).,NAMHub portal table syn75404714; FAIR rubric metric 6,close: ndhcc:Grant.investigators,No,No
 M1 program,People,orcid_id,ORCID persistent digital identifier.,Identifies the person with a persistent ID.,NAMHub portal table syn75404714; ORCID,exact: ndhcc:Person.orcid_id,No,No
 M1 program,People,synapse_id,Synapse user account ID.,Links the person to a Synapse account.,NAMHub portal table syn75404714,close: ndhcc:NamedThing.synapse_bindings,No,No
-M1 program,People,email,Contact email address.,Gives a contact address (FAIR rubric metric 16).,NAMHub portal table syn75404714; schema:email; FAIR rubric metric 16,exact: ndhcc:Person.email,No,No
+M1 program,People,email,Contact email address.,Gives a contact address (FAIR rubric metric 16). The People table is not public (D59).,NAMHub portal table syn75404714; schema:email; FAIR rubric metric 16,exact: ndhcc:Person.email,No,No
 M1 program,People,portal_display,Whether this record should be displayed on the public portal.,Controls whether the portal shows the record.,NAMHub portal table syn75404714,none,No,No

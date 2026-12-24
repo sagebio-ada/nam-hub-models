@@ -3,7 +3,7 @@
 This file gives the background of the module plans: the sources that were
 read, what each standard gives and does not give, and where each standard or
 guidance item is in the NAMHub model. The [README](README.md) holds the
-decisions (D1 to D55) and the rules. The module plans (M0 to M12) hold the
+decisions (D1 to D65) and the rules. The module plans (M0 to M12) hold the
 slots. When this file disagrees with a module plan, the module plan is
 correct.
 
@@ -121,7 +121,7 @@ are candidates until the OLS check.
 | Protocol document describes a protocol | `SupportingFile.protocol_id` | `IAO:0000136` | — |
 | Biospecimen from biospecimen | `parent_biospecimen_id` + `protocol_id` | `RO:0001000` derives from | Material `derivesFrom` + Process |
 | Biospecimen from donor | `Biospecimen.individual_id` | `RO:0001000`; C2M2 `biosample_from_subject` | Sample `derivesFrom` Source |
-| Biospecimen is an instance of a model | `Biospecimen.model_id` | No "is about" (M0 open question 2c) | — |
+| Biospecimen is an instance of a model | `Biospecimen.model_id` | No "is about" | — |
 | Biospecimen used a lot of a material | `Biospecimen.material_id` (D50) | `RO:0002233` has input | Process input |
 | Biospecimen grew in a device | `Biospecimen.device_id`, `device_lot_number` | `RO:0002233` | Process parameter |
 | Model from model (organoid from a cell line, co-culture from its models) | `parent_model_id` | `prov:wasDerivedFrom` | — |
@@ -159,8 +159,8 @@ which has no numbers.
 | Section / item | Where it lands |
 |---|---|
 | A. Context of use, regulatory purpose, examples | M9 `ContextOfUse` |
-| B. Cell types, species, architecture, physiological features, readouts, relevance | M4 `Model` (`species`, `tissue`, `cell_type`, `three_d_architecture`, `coculture_configuration`); M3 `physiological_features_assessed`, `endpoints_measured`, `human_relevance_rationale` |
-| C.1 Dose, frequency, test substance, detection, variability | M8 `TestArticle`, `Exposure`; M7 `Protocol`; M3 `detection_method` |
+| B. Cell types, species, architecture, physiological features, readouts, relevance | M4 `Model` (`species`, `tissue`, `cell_type`, `three_d_architecture`, `coculture_configuration`; M4 PR 2 translates the FDA architecture terms); M3 `physiological_features_assessed`, `endpoints_measured`, `human_relevance_rationale` |
+| C.1 Dose, frequency, test substance, detection, variability | M8 `TestArticle`, `Exposure`; M7 `Protocol`; M3 `detection_method`, `instrumentation`, `material_compatibility`, `variability_sources` |
 | C.2 Statistical methods, classification criteria | M3 `statistical_method`, `result_classification_criteria`; M9 `AcceptanceCriterion` |
 | C.3 Predictive performance | M9 `AssessmentResult` |
 | C.4 Working duration, lot-to-lot stability | M3 `assay_working_duration`; M9 `AssessmentResult` (lot-to-lot stability); lots in M6 and M7 |
@@ -168,7 +168,7 @@ which has no numbers.
 | C.6 Donor variability and phenotype | M5 `Individual`, `Diagnosis`, through `Biospecimen.individual_id` or the donor link of `Model` |
 | C.7 Reference compounds and controls | M8 `Exposure.control_role`, `ReferenceCompoundSet`, `ReferenceCompound` |
 | C.8 Medium, serum, antibiotics, passage, incubator, coatings | M4 `CultureProtocol`; M7 `Material`; Biospecimen `passage_number`, `material_id` |
-| C.9 Device: flow, shear, matrix, scaffold (with mechanical properties), leaching, adsorption, biocompatibility | M4 `Device`; M4 `CultureProtocol` (flow, shear); M7 `Material` (matrix, scaffold). Mechanical properties: M4 open question 2 |
+| C.9 Device: flow, shear, matrix, scaffold (with mechanical properties), leaching, adsorption, biocompatibility | M4 `Device`; M4 `CultureProtocol` (flow, shear); M7 `Material` (matrix, scaffold: `fabrication_method`, `mechanical_properties`, `material_architecture`, `biochemical_properties`, `biocompatibility_assessment`, `substrate_compatibility`) |
 | D. Comparator performance, benefits, limitations, risk contribution, objective | M9 `CredibilityAssessment`, `CredibilityEvidence`, `AssessmentResult`, `ContextOfUse.drug_development_objective` |
 
 ### FDA credibility guidances for in silico models

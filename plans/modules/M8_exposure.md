@@ -1,7 +1,7 @@
 # M8 exposure: TestArticle, Exposure, reference compounds
 
 **Decisions (README section 4):** D4, D6, D10, D11, D24, D27, D29, D30, D33,
-D37, D44, D47, D48
+D37, D44, D47, D48, D65
 
 ## Scope
 
@@ -42,7 +42,7 @@ candidates until the OLS check.
 |---|---|---|
 | `test_article_id` | Key | string |
 | `test_article_name` | schema.org `name` | text |
-| `agent` | The shared agent enum from M5 (NCIT, with CHEBI and PubChem mappings) | enum, grown for each dataset |
+| `agent` | The shared `AgentEnum` from M5 (NCIT, with CHEBI and PubChem mappings) | enum, grown for each dataset |
 | `chebi_id` | CHEBI (D6b) | pattern `^CHEBI:\d+$` |
 | `pubchem_cid` | PubChem compound ID (C2M2 uses PubChem for substances) | pattern `^\d+$` |
 | `dtxsid` | EPA CompTox DSSTox substance ID, the usual ID for toxicology chemicals | pattern `^DTXSID\d+$` |
@@ -82,7 +82,7 @@ New slots (all optional):
 | `timepoint_reference_event` | Reuse the M6 slot. The event that `exposure_start` counts from. Blank means the first day of the culture. | enum |
 | `route_of_administration` | In vivo route; NCIT route terms | enum (for example oral, intravenous, subcutaneous, inhalation), with the D29 missing values |
 | `dosing_frequency` | FDA C.1 | text |
-| `control_role` | FDA C.7; OBI and BAO control terms. Values from the pinned FUSION version, `ControlKindEnum` (D37). A blank value means a test exposure. | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
+| `control_role` | FDA C.7; OBI and BAO control terms. Values from the pinned FUSION version, `ControlKindEnum` (D37). A blank value means a test exposure. Do not add `exposure_role` (D65). | enum: negative_control, positive_control, vehicle_control, untreated_control, reference_material, spike_in, blank, calibration_standard |
 | `control_justification` | FDA C.7 | text |
 | `protocol_id` | The treatment protocol (M7), with `protocol_type` treatment. For a physical stimulation it holds the stimulation parameters. | `protocol_id` |
 
@@ -175,7 +175,4 @@ FUSION has no `test` value in `ControlKindEnum`. For this reason a blank
 
 ## Open questions
 
-1. Draft PR #28 adds `exposure_role` (test agent, vehicle, positive control)
-   to `Exposure`. It has the same purpose as `control_role`. If PR #28
-   merges, use one slot. Recommendation: keep the name on `main` and use the
-   FUSION values (D37).
+None.

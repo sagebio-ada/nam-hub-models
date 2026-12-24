@@ -5,7 +5,7 @@ M12 provenance,CurationProfile,profile_kind,"Common, program, NAM, assay, proces
 M12 provenance,CurationProfile,profile_version,Version of the profile.,Gives the version. A new version is a new row.,NAMHub-minted,none,No,Yes
 M12 provenance,CurationProfile,previous_version_profile_id,Earlier version of this profile.,Links versions.,prov:wasRevisionOf,none,No,No
 M12 provenance,CurationProfile,applies_to_assay,Assays where the profile applies. Empty means all.,Scopes the profile.,OBI (AssayEnum),none,Yes (AssayEnum),No
-M12 provenance,CurationProfile,applies_to_nam_kind,NAM kinds where the profile applies. Empty means all.,Scopes the profile.,FUSION NAMKindEnum (D41),none,Yes (NAMKindEnum),No
+M12 provenance,CurationProfile,applies_to_nam_kind,NAM kinds where the profile applies. Empty means all.,Scopes the profile.,"FUSION NAMKindEnum, without in_vivo_system (D41, D62)",none,Yes (NAMKindEnum),No
 M12 provenance,CurationProfile,applies_to_level,Processing levels where the profile applies. Empty means all.,Scopes the profile.,NAMHub processing levels,none,Yes (ProcessLevelEnum),No
 M12 provenance,CurationProfile,applies_to_source_type,Source document types where the profile applies. Empty means all.,Scopes the profile.,NAMHub-minted,none,Yes (new source document type enum),No
 M12 provenance,CurationProfile,instructions_link,Link to the extraction protocol.,"Gives the rules: which sources to read, what may be inferred, how to record gaps.",NAMHub-minted,none,No,Yes

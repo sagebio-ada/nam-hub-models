@@ -1,7 +1,7 @@
 # M0 core: module split, anchors, key conventions
 
 **Decisions (README section 4):** D3, D4, D6, D11, D13, D25a, D26, D27, D28,
-D29, D30, D31, D33, D34, D36, D39, D42, D43, D47
+D29, D30, D31, D33, D34, D36, D39, D42, D43, D47, D59, D63
 
 ## Scope
 
@@ -130,6 +130,12 @@ Slots:
 - Otherwise use `see_also` and `source`. Name the document and the field
   (HTAN2, GDC, MC2, CELLxGENE, GEO). Examples: `sample_title` → GEO
   `Sample_title`; `sequencing_platform` → SRA `instrument_model`.
+- Do not use an NCIT term as `slot_uri`. An NCIT term is a class and not a
+  property. Put it in a mapping (D63).
+- A slot that is a key in one template and a link in others (`nam_id`,
+  `dataset_id`, `grant_id`, `biospecimen_id`) gets no `slot_uri`. Give it a
+  `related_mappings` to `schema:identifier`, and record the meaning of each link
+  in the decision log (D63).
 
 Enum values:
 
@@ -191,8 +197,8 @@ Mappings (D31):
   The other records (for example Protocol, Material, Model, ContextOfUse and
   the M9 assessment records) have no Biolink class with the same meaning.
   Do not map them.
-- Fields of other models with no IRI (open question 2a) get rows with the
-  prefix of that model.
+- The fields of C2M2, GDC, HTAN2, CELLxGENE and the NF dataset schema have no
+  IRI. Map them with a NAMHub-defined prefix for each model (D63).
 - Add a check: each mapping in the schema has a row, and each row names an
   element that exists.
 
@@ -202,6 +208,9 @@ Prefixes:
   T4FS, ndhcc (`https://w3id.org/ndhcc/linkml/`, D33) and biolink
   (`https://w3id.org/biolink/vocab/`, D42). OBI, PATO, UO and the others in
   `enums.yaml` exist.
+- Add one NAMHub-defined prefix for each of C2M2, GDC, HTAN2, CELLxGENE and the
+  NF dataset schema. Each prefix points to the specification at a fixed commit
+  or release (D63).
 - Keep EFO and EDAM on identifiers.org (README section 3).
 
 Checks for this PR:
@@ -226,8 +235,11 @@ Apply D29 to the enums on `main`:
   "unknown" stays, with its term (M5).
 - Do not add a missing value to a value that means "other".
 - `pending_annotation` in `TissueEnum` and `AssayEnum` (PR #19) is not a
-  missing value. It says that no curator has examined the record. Open
-  question 3 covers it.
+  missing value. It says that no curator has examined the record. The two enums
+  are shared, so Biospecimen and the file templates accept it too, and it can
+  fill a required field with no information. Remove it from both enums after the
+  live Publications rows are curated (a separate, approved step). M12 records
+  the curation state (`resolution_state` `not_attempted`).
 - `workflow_version` is text, and `main` tells submitters to write "Not
   reported". Do not change it. M10 PR 3 moves the value to a protocol row.
 - `gen-curator` ignores enum `inherits` and `include` (README section 3).
@@ -253,7 +265,7 @@ Every module plan uses these conventions.
   `test_article_id` and `reference_compound_set_id` (M8),
   `access_requirement_id` (M11), `protocol_id` (M7), `context_of_use_id` and
   `acceptance_criterion_id` (M9), and `curation_run_id` and `profile_id`
-  (M12). Open question 1 confirms this scope.
+  (M12). They are global because each one can serve more than one study (D11).
 - **Identifiers:** the key of a record is its identifier (FAIR rubric
   metrics 1 and 4). Synapse entities use the Synapse ID (Bioregistry prefix
   `synapse`). Records that have a DOI also keep `doi`. Do not add a
@@ -274,9 +286,9 @@ Every module plan uses these conventions.
   The file reaches its individual, NAM, licence and grant through these
   keys (D26, D27).
 - **Copies for filters (D47):** each file also holds copies of eight values
-  from its biospecimens, so that a Synapse Dataset can filter on them. The
-  source record is correct when the two differ. No other template holds
-  copies.
+  from its biospecimens and of the data use terms of its dataset, so that a
+  Synapse Dataset can filter on them. The source record is correct when the
+  two differ. No other template holds copies.
 - **Source versus modeled (D30):** a descriptor slot has one role. Origin
   values (species, tissue, donor diagnosis) are on Individual and on source
   Biospecimen rows. Modeled values are on `Model` (M4). A model
@@ -291,7 +303,7 @@ Every module plan uses these conventions.
   `parent_nam_id`) a `slot_uri` for its PROV-O or RO predicate. A key slot
   that other templates reuse as a link (`study_id`, `nam_id`,
   `biospecimen_id`) has one definition. It cannot carry a different
-  predicate in each template (open question 2c).
+  predicate in each template (D63).
 
 ### FAIR field map (decision log, PR 2)
 
@@ -304,11 +316,11 @@ mixin of FAIR fields.
 | 1, 4 Identifier | The key of each record (see Identifiers above); `doi` where one exists | — |
 | 5 Program | Waits for D13 | — |
 | 6 Project (grant) | Studies `grant_id` → Grants | `study_id` |
-| 7 Institution | Investigation `institution` (`InstitutionEnum`, ROR terms, M1) | `study_id` → `investigation_id` |
+| 7 Institution | Studies `institution` (`InstitutionEnum`, ROR terms, M1). The organization of the whole programme is on Investigation | `study_id` |
 | 8 Landing page | The Synapse ID, which resolves to the Synapse page. External datasets: NAMPortalDataset `external_url` | `dataset_id` |
 | 9 Access protocol | Each `RepositoryEnum` value, once (a `see_also` to the access documentation of the repository) | `repository` |
 | 10 to 15 Ontology terms | `assay` (OBI with BAO mappings, D5), `tissue` (UBERON), `diagnosis` and `disease_focus` (MONDO), `file_format` (EDAM), `species` (NCBITaxon), `cellosaurus_id` | — |
-| 16 Contact for creators | NAMPortalDataset `creator` (names); People `email` | `study_id` |
+| 16 Contact for creators | NAMPortalDataset `creator` (names, public); People `email` (not public, D59) | `study_id` |
 | 17 Resource licence | NAMPortalDataset `license` | Files: `dataset_id` |
 | 18 Metadata licence | Studies `metadata_license` (D28, M1) | `study_id` |
 
@@ -328,30 +340,9 @@ mixin of FAIR fields.
    `synapse` prefix. Thus the Synapse ID of a record serves as its landing
    page (metric 8).
 3. The contact for a dataset is a People row of its study. People rows hold
-   `email` (M1 open question 3 asks whether it is public).
+   `email`. The People table is not public and the portal does not show it (D59).
+   The creator names on the dataset are public.
 
 ## Open questions
 
-1. Must `device_id`, `material_id`, `test_article_id`,
-   `reference_compound_set_id` and `protocol_id` be global (a shared catalog
-   across studies, as the plans assume) or study-scoped like records?
-   Recommendation: global, because each one can serve more than one study
-   (D11).
-2. Open points for the class and slot anchors (PR 2):
-   - (a) Fields of other data models (C2M2, GDC, HTAN2, CELLxGENE, the NF
-     dataset schema) have no IRI for each field. Declare NAMHub-defined
-     prefixes that point to each specification at a fixed commit, use
-     `see_also`, or leave them out? Recommendation: use the prefixes.
-   - (b) Where no property exists, use an NCIT data-element class as
-     `slot_uri`? HTAN2 does the same with caDSR. Recommendation: yes.
-   - (c) Some slots are a key in one template and a link in others
-     (`nam_id`, `dataset_id`, `grant_id`, `biospecimen_id`). Give them no
-     `slot_uri` and a related mapping to `schema:identifier`, and record
-     the meaning of each link in the decision log? Recommendation: yes.
-3. PR #19 adds `pending_annotation` to `TissueEnum` and `AssayEnum`, because
-   rows of the live Publications table hold it. The two enums are shared, so
-   Biospecimen and the file templates accept it too. A required `assay` or
-   `tissue` can then be filled with a value that gives no information.
-   Remove the value after the live Publications rows are curated?
-   Recommendation: yes. M12 records the curation state
-   (`resolution_state` `not_attempted`).
+None.

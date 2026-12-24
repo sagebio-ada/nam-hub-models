@@ -1,7 +1,7 @@
 # M7 protocol: Protocol and Material
 
 **Decisions (README section 4):** D4, D11, D24, D26, D27, D33, D43, D44, D50,
-D51
+D51, D56
 
 ## Scope
 
@@ -36,8 +36,9 @@ links. `../manifests/keys_and_links.csv` lists them.
 
 Two PRs. PR 1 adds `Material`. PR 2 adds `Protocol`, which links to it. Put
 the templates in new files, `modules/material.yaml` and
-`modules/protocol.yaml`. Put `material_id` and `protocol_id` in `core.yaml`,
-because several modules use them (M0 PR 1 rule). The Curator output changes
+`modules/protocol.yaml`. Put `material_id`, `protocol_id` and
+`biocompatibility_assessment` in `core.yaml`, because several modules use them
+(M0 PR 1 rule). The Curator output changes
 (minor version: new templates and one optional column).
 
 ### PR 1: `Material` (new; global `material_id`)
@@ -48,11 +49,17 @@ holds the same values on each process (close mapping).
 
 | Slot | Required | Source and anchor (candidate) | Range |
 |---|---|---|---|
-| `material_id` | yes | Key. Global, because studies share products (D11; M0 open question 1). | string |
+| `material_id` | yes | Key. Global, because studies share products (D11). | string |
 | `material_name` | yes | schema.org `name` | text |
 | `material_type` | yes | See the values below. | new enum |
 | `description` | no | Reuse the shared slot | text |
 | `composition` | no | What the material is made of, for a matrix, a medium or an in-house preparation. NAMO `matrix_composition` (close); FDA C.8 | text |
+| `mechanical_properties` | no | The mechanical properties of a matrix, a hydrogel or a scaffold, for example stiffness. Give the value, the unit and the measurement method of each one. FDA C.9 (D56) | text |
+| `fabrication_method` | no | How a matrix, a hydrogel or a scaffold is made. FDA C.9 (D56) | text |
+| `material_architecture` | no | The structure of a matrix, a hydrogel or a scaffold, for example pore size or fiber alignment. FDA C.9 (D56) | text |
+| `biochemical_properties` | no | The biochemical properties of a matrix, a hydrogel or a scaffold, for example its adhesion ligands. FDA C.9 (D56) | text |
+| `biocompatibility_assessment` | no | How the biocompatibility of the material was assessed, and the result. `Device` (M4) uses the same slot. FDA C.9 (D56) | text |
+| `substrate_compatibility` | no | The compatibility of the material with the substrate that it is on. FDA C.9 (D56) | text |
 | `vendor`, `catalog_number` | no | FDA C.8; schema.org `manufacturer` (close) and `productID`. FUSION `ReagentFacts.catalog_number` | text |
 | `lot_number` | no | `IAO:0000132` (lot number). FUSION `ReagentFacts.lot` | text |
 | `rrid` | no | Research Resource Identifier, where one exists (mostly antibodies) | pattern `^RRID:\S+$` |
@@ -87,19 +94,22 @@ Rules:
 **Reason:** FDA C.8 asks for the culture medium, supplements and culture
 surface. Free text cannot show that two studies used the same product, and
 it does not hold the vendor, catalog number or lot. Matrices and sera differ
-between lots, so these values are necessary to reproduce a model.
+between lots, so these values are necessary to reproduce a model. FDA C.9 lists
+the critical characteristics of scaffolds and matrices. Each one has a slot. One
+material can have several mechanical properties, measured in different ways, so
+the slot is text.
 
 ### PR 2: `Protocol` (new; global `protocol_id`)
 
 | Slot | Source and anchor (candidate) | Range |
 |---|---|---|
-| `protocol_id` | Key. Global, because studies share protocols (D11; M0 open question 1). | string |
+| `protocol_id` | Key. Global, because studies share protocols (D11). | string |
 | `protocol_name` (required) | ISA Protocol `name` | text |
 | `protocol_type` (required) | ISA Protocol `protocolType`; OBI planned-process terms; C2M2 `biosample.sample_prep_method` for the sample-preparation values | enum: cell culture, differentiation, dissociation, nuclei isolation, sectioning, nucleic acid extraction, library preparation, sequencing, treatment, data transformation (`OBI:0200000`), other |
 | `protocol_version` | ISA Protocol `version` | text |
 | `protocol_link` | ISA Protocol `uri`. A protocols.io page, a DOI, a code repository, a notebook or another URL. M10 removes this slot from `Sequencing`. | uri |
 | `description` | Reuse the shared slot | text |
-| `parameters_description` | ISA Protocol parameters; FDA C.1 (test-method detail) | text |
+| `parameters_description` | Free text. The typed fields of `CultureProtocol` (M4) and `ComputationalProtocol` (M10) hold the key parameters. ISA Protocol parameters; FDA C.1 (test-method detail) | text |
 | `material_id` | The materials that the protocol uses (PR 1). Blank for a computational protocol. FUSION Process `reagents` (close) | link → Material, multivalued |
 | `previous_version_protocol_id` | `prov:wasRevisionOf` | `protocol_id` |
 
@@ -149,8 +159,4 @@ Slot mappings to the pinned FUSION version:
 
 ## Open questions
 
-1. Parameters as structured rows (name, value and unit for each parameter,
-   as ISA ProtocolParameter) or as free text? Recommendation: free text in
-   `parameters_description`. The typed fields of `CultureProtocol` (M4)
-   hold the FDA C.8 and C.9 parameters, and `ComputationalProtocol` (M10)
-   holds `analysis_type` and `software`.
+None.

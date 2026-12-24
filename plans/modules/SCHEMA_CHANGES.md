@@ -11,7 +11,7 @@ in [`../manifests/`](../manifests/). The sources are in
   #19, #27 and #30 (README section 5).
 - **Status:** "Existing" means that the class is in the starting point.
   "New" means that a plan adds it.
-- **Decisions:** D1 to D55 are in the [README](README.md), section 4.
+- **Decisions:** D1 to D65 are in the [README](README.md), section 4.
 
 **Changes that apply to every existing schema:**
 
@@ -25,7 +25,7 @@ in [`../manifests/`](../manifests/). The sources are in
 | Schema | Status | Plan | Changes | Decisions |
 |---|---|---|---|---|
 | Investigation | New | M1 | ID, name, description, institution (ROR), consortium role | D34 |
-| Studies | Existing | M1 | Add `investigation_id` (required), `study_design`, `experimental_factor`, `metadata_license`. Make `grant_id` multivalued. Remove `institution` and `funding_agency` | D27, D28, D34 |
+| Studies | Existing | M1 | Add `investigation_id` (required), `study_design`, `experimental_factor`, `metadata_license`, `deidentification_type`, `deidentification_method`, `dbgap_accession`. Make `grant_id` multivalued. `institution` uses `InstitutionEnum`. Remove `funding_agency` | D27, D28, D34, D59 |
 | Grants | Existing | M1 | `funding_agency` uses `FunderEnum` | D27 |
 | People | Existing | M1 | `institution` uses `InstitutionEnum` (ROR) | D6 |
 | Publications | Existing | — | No change in the plans. PR #19 changes the fields | — |
@@ -33,22 +33,22 @@ in [`../manifests/`](../manifests/). The sources are in
 | Assay | New | M2 | Links a study, a NAM, a context of use, models and devices | D34 |
 | NAMPortalDataset | Existing | M2, M11 | The only dataset record. Add `assay_id`, `dataset_processing_level`, `dataset_item_count`, `dataset_size_in_bytes`, `access_requirement_id`. Remove `nam_id`, `species`, `funder`, `disease_focus` | D27, D39 |
 | Datasets | Existing | M2 | Retire, after a check of the portal pages that read it | D39 |
-| NAMs | Existing | M3, M11 | Add `nam_kind` (required), links to models, devices, materials, protocols and other NAMs, and the FDA section B and C method fields. Make `study_id` required. Remove `namo_class`, `namo_category`, `organism`, `tissue_or_cell_type`, `related_publications` and the four access fields. Keep `namo_id` | D35, D36, D41, D43, D44 |
+| NAMs | Existing | M3, M11 | Add `nam_kind` (required), links to models, devices, materials, protocols and other NAMs, and the FDA section B and C method fields. Make `study_id` required. Remove `namo_class`, `namo_category`, `organism`, `tissue_or_cell_type`, `related_publications` and the four access fields. Keep `namo_id` | D35, D36, D41, D43, D44, D56 |
 
 ## Models, samples, protocols and exposures
 
 | Schema | Status | Plan | Changes | Decisions |
 |---|---|---|---|---|
-| Model | Existing | M4 | Add the type-level descriptors (species, tissue, cell type, modeled disease and phenotype, cell source, genotype, 3D and co-culture fields, vendor, catalog number), and links to protocols, materials and devices. Add `study_id` and make `individual_id` optional. Make `parent_model_id` multivalued. Replace `protocol_reference` with `protocol_id`. Each cell line is one row | D30, D43, D45, D49 |
+| Model | Existing | M4 | Add the type-level descriptors (species, tissue, cell type, modeled disease and phenotype, cell source, genotype, 3D and co-culture fields, vendor, catalog number), and links to protocols, materials and devices. Add `study_id` and make `individual_id` optional. Make `parent_model_id` multivalued. Replace `protocol_reference` with `protocol_id`. Remove `culture_condition`. Each cell line is one row | D30, D43, D45, D49, D58 |
 | Device | New | M4 | Device type, vendor, catalog number, model, material, membrane, and the device-effect assessments (FDA C.9) | D46 |
 | InSilicoModel | New | M4 | Model form, description, software, scope, development datasets and data-driven fields | D9 |
-| Individual | Existing | M5 | Add missing values to `sex`. Bind `ethnicity` and `reported_ancestry` to enums | D15, D29 |
+| Individual | Existing | M5 | Add missing values to `sex`. Bind `ethnicity` and `reported_ancestry` to enums. Add `race` and `strain_rrid` | D15, D29, D60, D62 |
 | Diagnosis | Existing | M5 | `DiagnosisEnum` stays generic and grows for each dataset | D30 |
 | IBDDiagnosis | Existing | M0 | Move to `ext_ibd.yaml`. Keep `aild` | D23 |
-| Treatment | Existing | M5 | `therapeutic_drug_level_unit` becomes an enum (UO). The agent enum is shared with `TestArticle` | — |
-| Biospecimen | Existing | M6, M4 | Add `protocol_id`, `material_id` (lots), structured timepoints, `biological_replicate_group`, `lot_number`, `passage_number`, `authentication_method`, `device_id`, `device_lot_number`. Move `endoscopic_status` to `IBDBiospecimen`. Make `individual_id` and `tissue` optional when the row names a model | D2, D25b, D50, D53, D54 |
+| Treatment | Existing | M5 | `therapeutic_drug_level_unit` becomes an enum (UO). `TherapeuticAgentEnum` becomes `AgentEnum`, shared with `TestArticle` | — |
+| Biospecimen | Existing | M6, M4 | Add `protocol_id`, `material_id` (lots), structured timepoints, `biological_replicate_group`, `lot_number`, `passage_number`, `authentication_method`, `preservation_method`, `device_id`, `device_lot_number`. Remove `culture_condition`, `cell_line` and `cellosaurus_id`. Move `endoscopic_status` to `IBDBiospecimen`. Make `individual_id` and `tissue` optional when the row names a model | D2, D25b, D50, D53, D54, D58 |
 | IBDBiospecimen | New | M6 | Biospecimen plus `endoscopic_status` | — |
-| Material | New | M7 | Type, composition, vendor, catalog number, lot, RRID. Substrates are material types | D44 |
+| Material | New | M7 | Type, composition, scaffold and matrix characteristics (FDA C.9), vendor, catalog number, lot, RRID. Substrates are material types | D44, D56 |
 | Protocol | New | M7 | Type, version, link, parameters, materials, previous version | D24 |
 | CultureProtocol | New | M4 | Protocol plus the culture and device run conditions (FDA C.8, C.9) | D24 |
 | ComputationalProtocol | New | M10 | Protocol plus `analysis_type` and `software` | D24 |
@@ -66,14 +66,14 @@ in [`../manifests/`](../manifests/). The sources are in
 | CredibilityAssessment | New | M9 | One row for each NAM, context of use and framework.  | D9, D16, D40 |
 | CredibilityEvidence | New | M9 | One row for each evidence item, with its comparator data | D40 |
 | AICredibilityAssessment | New | M9 | CredibilityAssessment plus the FDA AI draft fields.  | D9 |
-| AccessRequirement | New | M11 | Synapse access requirement and its data use terms | D12 |
+| AccessRequirement | New | M11 | Synapse access requirement and its data use terms | D12, D57 |
 | Assertion, CurationRun, CurationProfile | New | M12 | The evidence for each metadata value, the curation run and its rules | D32, D42 |
 
 ## Files
 
 | Schema | Status | Plan | Changes | Decisions |
 |---|---|---|---|---|
-| File (abstract) | Existing | M10 | Add `dataset_id`, `size_in_bytes`, `sha256`, `file_data_type`, `compression_format`. Keep the eight context columns | D27, D39, D47, D55 |
+| File (abstract) | Existing | M10, M11 | Add `dataset_id`, `size_in_bytes`, `sha256`, `file_data_type`, `compression_format`. Keep the eight context columns. M11 adds `data_use_modifiers` (a copy) and `access_requirement_id` | D27, D39, D47, D55, D57 |
 | SupportingFile | Existing | M7, M9 | Add `protocol_id`. Add the type `qc_report` | D21, D24 |
 | Sequencing (abstract) | Existing | M10 | Replace `protocol_link` with `protocol_id`. Move `sequencing_platform` and `library_layout` to Level 1 | D24 |
 | SequencingLevel1 (abstract) | Existing | M10 | Add `paired_file_id`, `read_length`, `library_name`. Remove the read indicator value `R1&R2` | D19, D52 |

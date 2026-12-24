@@ -1,7 +1,7 @@
 # M10 file: shared File and sequencing templates
 
-**Decisions (README section 4):** D4, D5, D6, D11, D19, D21, D22, D24,
-D25a, D27, D33, D39, D44, D45, D47, D51, D52, D53, D54, D55
+**Decisions (README section 4):** D4, D5, D6, D11, D19, D21, D22, D24, D25a,
+D27, D33, D39, D44, D45, D47, D51, D52, D53, D54, D55, D57, D58, D65
 
 Other assay families (imaging, plate readouts, mass spectrometry, in silico
 outputs and code, and others) get one plan for each family, after this
@@ -83,17 +83,17 @@ the generated files.
 | `File` gains `sha256` (optional, as `md5` is) | C2M2 `sha256` |
 | `File` gains `file_data_type` (optional, one value). It uses the existing `DataCategoryEnum` (D55). The name is not `data_type`: that slot is multivalued and describes a whole dataset or publication. | EDAM `data:` (C2M2 `data_type`, exact mapping). M0 PR 2 adds the terms of the values |
 | `File` gains `compression_format`. New `CompressionFormatEnum` with three values of `FileFormatEnum`: `gzip`, `bgzip` and `zip`, with the same terms (D55). `tar` is not a value: it groups files and does not compress them. | EDAM format (C2M2 `compression_format`) |
-| `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
+| `sequencing_platform` and `library_layout` move from `Sequencing` to `SequencingLevel1`. Reason: Level 2 and above can describe files that hold many samples (for example a multi-sample `.h5ad`), so they must not require Level 1 fields. The two templates with `BulkPeakAssayMixin` (bulk ATAC and bulk ChIP Level 3/4) keep them as required lists (PR #30): their files can come from external experiments, with no Level 1 file in NAMHub. A later template at Level 2 or above gets the two lists, as optional slots, only when its files can have no Level 1 file in NAMHub (D65). | HTAN2 and GDC `read_group` hold them with the reads (check at the pinned HTAN2 commit) |
 | Remove the value `R1&R2` from `ReadIndicatorEnum` (PR #26). A file that holds both reads has the two values R1 and R2 (D52). | `read_indicator` is a list (PR #24) |
 | `SequencingLevel1` gains `paired_file_id` (D19) | Same nuclei, other modality. The predicate needs an OLS check. |
 
 A file reaches its individual, NAM, grant and licence through `study_id`,
 `biospecimen_id` and `dataset_id` (M0 key conventions, file sources). The
-eight context columns on `main` stay as copies for filters (D47). Do not add
-more copies to `File` (D27). `File.study_id` stays,
-because `biospecimen_id` is unique only within a study. The in silico outputs
-family plan adds `in_silico_model_id` to its own templates (M4).
-Sequencing files do not use it.
+eight context columns on `main` stay as copies for filters (D47). M11 adds one
+more copy, `data_use_modifiers`. Do not add other copies to `File` (D27).
+`File.study_id` stays, because `biospecimen_id` is unique only within a study.
+The in silico outputs family plan adds `in_silico_model_id` to its own templates
+(M4). Sequencing files do not use it.
 
 Sources of the eight context columns (D47):
 
@@ -103,13 +103,13 @@ Sources of the eight context columns (D47):
 | `individual_id` | Biospecimen. Blank when the biospecimen has no `individual_id` (D53) |
 | `tissue` | Biospecimen. When it is blank there, `Model`, through `model_id` (D54) |
 | `species`, `sex` | Individual, through `Biospecimen.individual_id`. When that is blank (D53): `species` from `Model`, and `sex` from the donor of the `Model` (`Model.study_id` and `Model.individual_id`), if it has one |
-| `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45); `Biospecimen.cell_line` when the biospecimen has no `Model` |
+| `cell_line` | The `Model` row of the cell line, through `Biospecimen.model_id` and `parent_model_id` (D45). Until M4 PR 2 merges, `Biospecimen.cell_line` when the biospecimen has no `Model` (D58) |
 | `exposure_agent` | Exposure, through `biospecimen_id` |
 
 The source record is correct when a copy differs from it. The check in
 README section 8, question 1 compares them. PR 2 adds the source of each
-column to its description. The copies are pulled automatically from the source records, so
-submitters do not enter them.
+column to its description. The copies are pulled automatically from the source
+records, so submitters do not enter them.
 
 Before this PR merges, change each `R1&R2` value in the annotated files to
 the two values R1 and R2. Do this as a separate, approved step.
@@ -223,9 +223,4 @@ Do the standard checks (README section 2).
 
 ## Open questions
 
-1. Draft PR #28 adds ChIP-seq Levels 1 and 2 and spatial transcriptomics
-   templates, `chip_target` on every ChIP-seq level, and lists of platforms
-   and layouts on every aligned or processed file. The lists disagree with
-   the PR 2 change that removes these two slots from Level 2 and above. If
-   PR #28 merges, which rule applies? Recommendation: keep the slots as
-   optional lists only where a file can have no Level 1 file in NAMHub.
+None.

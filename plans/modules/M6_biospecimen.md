@@ -1,7 +1,7 @@
 # M6 biospecimen: Biospecimen
 
 **Decisions (README section 4):** D2, D4, D6, D11, D24, D25b, D27, D29, D30,
-D33, D36, D43, D44, D45, D47, D49, D50, D53, D54
+D33, D36, D43, D44, D45, D47, D49, D50, D53, D54, D58, D65
 
 ## Scope
 
@@ -51,14 +51,14 @@ One PR. The Curator output changes (major version: a column moves).
 | `timepoint_offset_unit` (new) | `TimeUnitEnum`. | UO |
 | `timepoint_reference_event` (new) | New `TimepointReferenceEventEnum`: enrollment, diagnosis, birth, treatment or exposure start, culture start, other. | MC2 `studyIndexDate` values, extended for in vitro |
 | `endoscopic_status` | Move to a new `IBDBiospecimen` template (is_a `Biospecimen`) in `ext_ibd.yaml`. Reason: an IBD-only field must not stay on the generic template. | MC2 and HTAN extension pattern |
-| `culture_condition` | Change the description to culture and differentiation conditions. Test-article exposures go to M8 `Exposure`. | — |
+| `preservation_method` (new) | How the specimen was preserved: fresh, frozen, cryopreserved, FFPE, OCT embedded, other, with the D29 missing values. Preservation affects the quality of sequencing and imaging. | GDC, HTAN and MC2 record it. New enum: `OBI:0000971` fresh specimen, `OBI:0000922` frozen specimen, `NCIT:C16475` Cryopreservation, `NCIT:C143028` Formalin-Fixed Paraffin-Embedded; OCT embedded has no exact term |
 | `tissue` | Make optional (D54), and change the description (D30). On a source row (tissue, primary cells, cell line), it is the anatomical origin. On a model row (organoid, engineered tissue, in vitro differentiated cells) that names a `model_id`, leave it blank: the row reaches its modeled descriptors (`species`, `tissue`, `cell_type`, `modeled_disease`, `modeled_phenotype`) through `model_id`. On a model row with no `model_id`, it is the modeled tissue, as CELLxGENE does. The parent rows give the origin. | CELLxGENE `tissue`; UBERON |
 | `cell_type` | Change the description (D30): the cell types in the biospecimen (input role). The cell types that an assay observes belong to the assay file templates. | CL |
-| `model_id` | No change to the slot. A biospecimen of a cell line names the `Model` row of that line (D45). Blank for tissue and for primary cells taken from an individual. Do not use IAO "is about": a biospecimen is not an information entity (M0 open question 2c). | FUSION Sample `derives_from` (close) |
+| `model_id` | No change to the slot. A biospecimen of a cell line names the `Model` row of that line (D45). Blank for tissue and for primary cells taken from an individual. Do not use IAO "is about": a biospecimen is not an information entity. | FUSION Sample `derives_from` (close) |
 | `lot_number` (new) | The lot of the source cells. | FDA C.5; `IAO:0000132` (lot number). Text |
 | `passage_number` (new) | The passage number of the cells. | FDA C.8; NAMO `passage_range` (close). Integer |
 | `authentication_method` (new, multivalued) | How the cells were authenticated: STR profiling, mycoplasma testing, species verification. | NAMO `authentication_method`. New enum; OBI and NCIT meanings |
-| `biological_replicate_group` (new) | A label shared by biospecimens that are biological replicates of one condition. The existing `technical_replicate_group` on files groups technical replicates. | EFO biological replicate (candidate); FDA NAM guidance (reproducibility) |
+| `biological_replicate_group` (new) | A label shared by biospecimens that are biological replicates of one condition. The existing `technical_replicate_group` on files groups technical replicates. Do not add the number of the replicate (D65). | EFO biological replicate (candidate); FDA NAM guidance (reproducibility) |
 
 Rules for a model instance:
 
@@ -79,6 +79,10 @@ Rules for a model instance:
 **Reason:** The lot, the passage number and the authentication tests change from
 one batch of cells to the next, so they are on the biospecimen and not on
 `Model`. FDA C.5 and C.8 ask for them. `main` has none of these fields.
+
+**Not changed here:** `culture_condition`, `cell_line` and `cellosaurus_id`.
+M4 PR 2 removes them, after their values are on `CultureProtocol` and `Model`
+rows (D58).
 
 **Order with M4:** `Model.tissue` and `Model.study_id` do not exist until M4
 PR 2 merges. Until then, keep the `tissue` and `individual_id` values on all
@@ -114,9 +118,9 @@ version:
 Do the standard checks (README section 2). The Curator diff shows only these
 changes:
 
-- `Biospecimen` gains nine optional columns and loses `endoscopic_status`.
-  `individual_id` and `tissue` become optional. The descriptions of
-  `culture_condition`, `tissue` and `cell_type` change.
+- `Biospecimen` gains ten optional columns and loses `endoscopic_status`.
+  `individual_id` and `tissue` become optional. The descriptions of `tissue` and
+  `cell_type` change.
 - `TimepointReferenceEventEnum` has the D29 missing values that apply.
 - A new `IBDBiospecimen` template has the columns of the new `Biospecimen`
   template plus `endoscopic_status`.
@@ -125,29 +129,11 @@ README section 8, question 1 holds the record checks (D50, D53, D54).
 
 ## Assumptions
 
-1. IBD datasets that already use `Biospecimen` can switch to
-   `IBDBiospecimen`. The `endoscopic_status` values move unchanged.
+1. IBD submitters change to `IBDBiospecimen` when this PR is released. The
+   `endoscopic_status` values move unchanged.
 2. Offsets are recorded for each biospecimen, not for each individual. Thus
    biospecimens of one study can use different reference events.
 
 ## Open questions
 
-1. Moving `endoscopic_status` makes IBD submitters change templates. Is this
-   acceptable now, or must `endoscopic_status` stay on `Biospecimen` until
-   the next IBD submission?
-2. GDC, HTAN and MC2 all record how a specimen was preserved (frozen, FFPE,
-   fresh, and others). Preservation affects the quality of sequencing and
-   imaging. Add an optional `preservation_method` (OBI or NCIT terms) in
-   this PR? Recommendation: yes.
-3. D45 gives each cell line a `Model` row. `cell_line` and `cellosaurus_id`
-   on Biospecimen then repeat the values that `model_id` reaches (D27).
-   Remove them from Biospecimen after the existing rows have a `model_id`?
-   Recommendation: yes. The `cell_line` copy on files stays (D47) and is
-   filled from `Model`.
-4. Draft PR #28 adds `batch_id` and `biological_replicate` to Biospecimen
-   and to files, and makes `individual_id` and `tissue` optional
-   (D53 and D54 decide these).
-   `biological_replicate` (the number of the replicate) and
-   `biological_replicate_group` (the group of the replicates) are not the
-   same value. If PR #28 merges, does NAMHub need both? Recommendation: keep
-   the group. It is the value that a reproducibility check needs.
+None.

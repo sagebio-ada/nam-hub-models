@@ -3,7 +3,7 @@
 These files are the implementation specifications for the NAMHub LinkML
 model refactor. Each module plan gives its scope, starting point, changes,
 PRs, checks, assumptions and open questions. Each plan refers to the
-decisions in section 4 as D1 to D55.
+decisions in section 4 as D1 to D65.
 
 Two files support the plans:
 
@@ -201,7 +201,8 @@ names a material or a device.
   it. Other records reach it through key columns. Do not add a column that
   repeats a value that a key already reaches. Store a property of an enum
   value (for example the platform of an instrument model) once, on the enum
-  value. The only exception is the eight copies on files (D47).
+  value. The only exceptions are the copies on files (D47) and the data use terms
+  (D57).
 - **Keys and links.** M0 PR 2 gives the key conventions. In summary:
   - Store each relation once, on the dependent row. Do not add the reverse
     link. Example: `Assay.nam_id` links an assay to a NAM. NAMs has no
@@ -293,8 +294,8 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D7 | NAMO is used through mappings at a pinned commit (`2dba2a3`, the commit that these plans were checked against). NAMO is not imported. | NAMO is not released and changes often. |
 | D8 | Required FDA fields: only the minimum set in the M4, M8 and M9 plans. All other FDA fields are optional. Change this when contributors give feedback. | The FDA guidances are not binding. |
 | D9 | Credibility of models: FDA guidance is the primary source (CDRH 2023 for mechanistic models, CDER 2025 AI draft for data-driven models, the FDA NAM guidance for all NAMs). OECD documents are secondary sources for points that the FDA guidance does not cover: the (Q)SAR validation principles and the (Q)SAR Assessment Framework, GIVIMP (GD 286), GD 211, the test guidelines and the GLP principles. Explainability is optional free text. | Source rule: the OECD documents are free to read in full. They give modality-specific detail (in vitro methods, (Q)SAR) that the FDA guidance does not. The FDA–EMA principles 7 and 10 ask for explainability. |
-| D10 | Animal comparator data is in scope. Animals are Individuals of a non-human species with `strain` and `genotype`. | The FDA NAM guidance compares NAMs with animal studies. `main` already records animals this way. |
-| D11 | IDs: study-scoped (`study_id` + local ID, for example `assay_id`) for records; global for catalog entries that cross studies, as `nam_id`, `model_id` and `investigation_id` are. M0 open question 1 confirms the scope of the other catalog IDs. | Agrees with C2M2. No renumbering of existing records. |
+| D10 | Animal comparator data is in scope. Animals are Individuals of a non-human species with `strain` and `genotype` (D62). | The FDA NAM guidance compares NAMs with animal studies. `main` already records animals this way. |
+| D11 | IDs: study-scoped (`study_id` + local ID, for example `assay_id`) for records; global for catalog entries that cross studies, as `nam_id`, `model_id` and `investigation_id` are. The device, material, test article, compound set and protocol IDs are global too. | Agrees with C2M2. No renumbering of existing records. |
 | D12 | NAMHub will host controlled-access data. | Needs the access-requirement record (M11). |
 | D13 | FAIRsharing registration and program name: on hold. | — |
 | D14 | One implementation plan for each module. No provenance build is planned, and no module plan depends on one. | Small, reviewable PRs. |
@@ -311,7 +312,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D25a | File IDs are Synapse IDs, made automatically on upload. Submitters do not assign file IDs. | Synapse makes IDs for all entities. |
 | D25b | `timepoint` becomes a label plus a numeric offset, a UO unit and a reference event. | Timepoints become comparable across studies. |
 | D26 | No pipeline. Every value that an FDA or FAIR check needs is in the Curator metadata. A value reached through a key column counts as present. The FAIRshake rubric is a checklist of fields for the Curator metadata. | No pipeline for derived values is planned. Validation reads the Curator metadata. |
-| D27 | Normalize. Store each value once, on the record that owns it. Other records reach it through keys. | One source for each value. Copies cannot disagree. D47 is the one exception. |
+| D27 | Normalize. Store each value once, on the record that owns it. Other records reach it through keys. | One source for each value. Copies cannot disagree. D47 and D57 are the exceptions. |
 | D28 | The metadata licence is stored on Studies, one value for each study (`metadata_license`, M1). | The metadata of a study usually has one licence. Every record reaches it through `study_id` (D27). |
 | D29 | One shared set of missing values: not reported (`NCIT:C43234`), not collected (`GENEPIO:0001620`), not applicable (`NCIT:C48660`), unknown (`NCIT:C17998`). An enum that needs a missing value uses only values from this set. Each enum lists them itself (section 3). | A required field never forces an invented value. The reason for a gap stays visible. The set follows the INSDC missing-value terms. |
 | D30 | Keep source and modeled descriptors apart. Individual and source Biospecimen rows give where material came from (species, tissue, donor diagnosis). `Model` gives what a model represents (`species`, `tissue`, `cell_type`, `modeled_disease`, `modeled_phenotype`). A model Biospecimen row reaches them through `model_id`. | An iPSC-derived liver organoid has skin as its origin and liver as its modeled tissue. The donor diagnosis is not the modeled disease. |
@@ -331,7 +332,7 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D44 | Add one `Material` record (M7, global `material_id`) for non-cellular products and preparations: media, supplements, growth factors, matrices, hydrogels, scaffolds, coatings, antibodies, kits. It holds the type, vendor, catalog number, lot, RRID and composition. Protocols, models and NAMs link to it. Substrates are `Material` types, not a separate record. | FDA C.8 asks for these inputs, and free text does not hold the vendor, catalog number or lot. A substrate that is added is a material, and a substrate that is part of a device is on `Device`. A third record would make submitters choose between two correct places. |
 | D45 | Each cell line is one `Model` row with `model_type` cell line. Models made from the line name it in `parent_model_id`. There is no `CellLine` record. | `Model` on `main` already holds the cell line name, the Cellosaurus ID and the donor. One row for each line stores them once and connects every model made from the line, across studies. |
 | D46 | One `Device` record (M4, global `device_id`) for all engineered devices that host a model, with a `device_type`. It replaces the planned `MicrophysiologicalDevice`. Instruments that only measure are not devices. | Plates, inserts, electrode arrays and bioreactors also host models, and FDA C.9 concerns apply to them. FUSION has one `Device` class. |
-| D47 | Exception to D27: the files hold copies of eight values of their biospecimens (`individual_id`, `model_id`, `species`, `sex`, `tissue`, `cell_line`, `biospecimen_type`, `exposure_agent`), as on `main` (PR #23). The copies are pulled automatically from the source records. Submitters do not enter them. The source record is correct when a copy differs. A check compares them. No other copies are added. | Synapse Datasets filter only on the annotations of their files. MC2, AD, NF and ELITE copy such values onto files for the same reason. |
+| D47 | Exception to D27: the files hold copies of eight values of their biospecimens (`individual_id`, `model_id`, `species`, `sex`, `tissue`, `cell_line`, `biospecimen_type`, `exposure_agent`), as on `main` (PR #23). The copies are pulled automatically from the source records. Submitters do not enter them. The source record is correct when a copy differs. A check compares them. D57 adds one more copy, `data_use_modifiers`, from the dataset. No other copies are added. | Synapse Datasets filter only on the annotations of their files. MC2, AD, NF and ELITE copy such values onto files for the same reason. |
 | D48 | Extend `Exposure` from `main` (PR #23), with its slot names and its composite key. Do not add an `exposure_id`. `TestArticle` is an optional link from it. | The template is in use. Its slots match FDA C.1, and its key names each row. |
 | D49 | Add an optional `study_id` to `Model`. It names the study whose Individual record holds the donor. Make `individual_id` on `Model` optional. `model_id` stays global. | `individual_id` is unique only within a study, so the link was ambiguous without a study. A pooled, commercial or co-culture model can have several donors or no known donor. |
 | D50 | Add an optional, multivalued `material_id` to Biospecimen. It names lot-specific `Material` rows, when a study reports lots. | Many biospecimens share a model and a protocol, so those records cannot name the lot of each biospecimen. Lots of matrices and sera differ. |
@@ -340,6 +341,16 @@ These facts were tested on copies of the schema (linkml-curator v0.4.0):
 | D53 | Make `individual_id` on Biospecimen optional when the row names a `model_id`. Leave it blank when the model has no single known donor, or when the Individual row of the donor is in a different study. Each Biospecimen row has an `individual_id`, a `model_id` or both. | A biospecimen of a pooled or commercial model can have no single known donor (D49). A model can serve several studies, but its donor is recorded in one. A required value would force an invented or a duplicate Individual row (D27). |
 | D54 | Make `tissue` on Biospecimen optional when the row names a `model_id`. On a model row, leave it blank: `Model.tissue` gives the modeled tissue. Each Biospecimen row has a `tissue`, a `model_id` or both. | One model has many biospecimens. Submitters would enter the same tissue on each one, and the values could disagree (D27, D30). |
 | D55 | New file columns use the existing values. `file_data_type` uses `DataCategoryEnum`. `compression_format` uses three values of `FileFormatEnum` (`gzip`, `bgzip`, `zip`), listed in a small enum, as the file templates on `main` do for `file_format`. | One set of values lets a search compare a dataset with its files. An enum must list its own values (section 3). |
+| D56 | Each item that an FDA guidance asks a submitter to report has a field, even when no dataset filters on it. The field can be optional (D8). `Material` gains six fields for scaffolds and matrices (M7), and `NAMs` gains three fields for the test method (M3). | The guidance is the reason to collect a value. A use as a filter is not a condition. FDA C.9 lists the critical characteristics of scaffolds and matrices, and C.1 lists the test method details. |
+| D57 | The data use terms (`data_use_modifiers`) stay on `NAMPortalDataset`, for open and controlled data, with `conditions_of_access`. Files get a copy that is pulled automatically. `AccessRequirement` holds the terms of its own AR. The terms are removed only from NAMs. A file can name its own `access_requirement_id` when it differs from its dataset. NAMHub records ARs and does not assign them from annotations. | A user must see the terms on the data. An open dataset has no AR, but it can have terms. A check compares the terms of the dataset, its ARs and its files. |
+| D58 | Remove `culture_condition` from `Model` and Biospecimen, and `cell_line` and `cellosaurus_id` from Biospecimen, after their values are on `CultureProtocol` and `Model` rows (M4 PR 2). Each cell line biospecimen names a `Model`. The `cell_line` copy on files stays (D47). | The records hold the same values once (D27, D45). |
+| D59 | Portal tables: `Studies.institution` stays, next to `Investigation.institution`. `People.grant_id` and `Publications.grant_id` stay. `Publications.dataset_alias` stays an accession, and `Studies.nams_tech_focus` stays free text. The People table is not public, so `email` is not shown on the portal. | A study can have a different lead institution, and People does not have a row for each lead. A person or a publication can have a grant that is not the grant of its study. |
+| D60 | `ethnicity` and a new optional `race` on Individual use the OMB 1997 categories, through NCIT. | GDC and dbGaP use them. The 2024 revision combines the two fields in one question. |
+| D61 | Checks: state the rules about one record as LinkML `rules`, `any_of` and `exactly_one_of` in the schema. Implement the rules across records as a `linkml-validate` plugin (section 8). Ask for conditional rules in linkml-curator as a feature request. | The model holds every rule that LinkML can state. A separate script can drift from the model. |
+| D62 | Record animals only on Individual. `Model` has no animal rows, `nam_kind` has no `in_vivo_system` value, and `namo_id` does not use `AnimalModel`. Descriptions on Individual name animals explicitly. | Individual on `main` covers donors, patients and animals, and has `species`, `strain` and `genotype`. An animal is not a NAM. |
+| D63 | Anchors: put an NCIT term in a mapping and not in `slot_uri`. Give fields of other models that have no IRI a NAMHub-defined prefix that points to a fixed version. Give no `slot_uri` to a slot that is a key in one template and a link in others. | An NCIT term is a class and not a property. One slot has one definition, so it cannot have a different predicate in each template. |
+| D64 | An `Assertion` is required for each value that a tool extracts automatically. For manual entry, one assertion for the record is sufficient. The source location is one type and location pair. NAMHub does not store the FUSION IRI of a record. | Automatic values need evidence for each value. The pair covers all source types. FUSION keeps the NAMHub ID. |
+| D65 | If draft PR #28 merges: keep `biological_replicate_group` and do not add the replicate number; keep `control_role` and do not add `exposure_role`; allow platform and layout lists on processed files only when a file can have no Level 1 file in NAMHub. | A reproducibility check needs the group. Two slots with one purpose make searches incomplete. Level 1 files hold the platform and the layout. |
 
 ## 5. Starting point
 
@@ -376,8 +387,8 @@ merge:
 
 Draft PRs are not part of the starting point:
 
-- **#28** changes Biospecimen, Exposure and the sequencing templates. M4, M6,
-  M8 and M10 list the points where it touches the plans.
+- **#28** changes Biospecimen, Exposure and the sequencing templates. D65 gives
+  the rules for the points where it touches the plans.
 - **#29** adds values to `DiagnosisEnum`. It agrees with M5.
 
 If `main` changes before a module PR starts, the PR starts from the latest
@@ -413,8 +424,9 @@ If `main` changes before a module PR starts, the PR starts from the latest
    M8 and M10 link to them.
 3. M5, M6 and M10 change the existing record and sequencing templates. M6 and
    M10 follow M7.
-4. M1 and M11 are small and independent. M1 adds `Investigation`, which
-   Studies links to.
+4. M1 is small and independent. It adds `Investigation`, which Studies links to.
+   M11 is small and follows M10 PR 2, because the file columns need
+   `File.dataset_id`.
 5. M4 follows M6 and M7. M4 PR 1 adds `CultureProtocol` and `Device`. M4 PR 2
    extends `Model`, which links to both. M4 PR 3 adds `InSilicoModel`.
 6. M3 follows M4 PR 2, because NAMs links to `Model`, `Device` and `Material`.
@@ -427,7 +439,7 @@ If `main` changes before a module PR starts, the PR starts from the latest
 9. M8 follows M4, M5 and M6.
 10. M9 follows M3, M4, M7, M8 and M12.
 
-## 8. Open questions across modules
+## 8. Record checks and open questions across modules
 
 1. **Checks that Curator cannot enforce.** Curator drops conditional rules
    and does not check links (section 3). The checks fall in three groups.
@@ -442,6 +454,8 @@ If `main` changes before a module PR starts, the PR starts from the latest
    - M4: a row of `Model` with an `individual_id` has a `study_id` (D49).
    - M6: each Biospecimen row has an `individual_id` or a `model_id` (D53), and
      a `tissue` or a `model_id` (D54).
+   - M6: a Biospecimen row with `biospecimen_type` cell line has a `model_id`
+     (D58). This rule starts with M4 PR 2.
    - M8: each Exposure row names exactly one of `biospecimen_id` and
      `individual_id`.
    - M9: an `AssessmentResult` has `result_value` or `value_text`, and has
@@ -471,7 +485,9 @@ If `main` changes before a module PR starts, the PR starts from the latest
    - No identifier names two different rows in one study, and no global
      identifier names two different rows.
    - D47: each context value on a file equals a value of its source record
-     (M10).
+     (M10, M11).
+   - D57: the `data_use_modifiers` of a dataset include the terms of each AR that
+     it names (M11).
    - M8: `exposure_agent` equals the `test_article_name` of the row that
      `test_article_id` names.
    - M12: each `Assertion` names an existing record and field, its `value`
@@ -492,24 +508,13 @@ If `main` changes before a module PR starts, the PR starts from the latest
    - D29: the missing-value copies in each enum match the shared set.
    - D31: each mapping in the schema has a row in the SSSOM file.
 
-   Options for (i) and (ii):
-   - (a) State group (i) as LinkML `rules`, `exactly_one_of` and `any_of`
-     in the schema. `gen-curator` drops them, so the Curator output does
-     not change. Implement group (ii) as a custom `linkml-validate` plugin
-     that reads `unique_keys` and the link slots from the schema. Run one
-     `linkml-validate` command on records exported from Synapse (Curator
-     keys mapped back to slot names).
-   - (b) A separate QC script that holds all the rules in Python.
-   - (c) `if/then` support in linkml-curator (a separate repository; needs
-     approval), so that Curator enforces group (i) at entry.
+   **Method (D61).** State group (i) as LinkML `rules`, `exactly_one_of` and
+   `any_of` in the schema. `gen-curator` drops them, so the Curator output does
+   not change. Implement group (ii) as a custom `linkml-validate` plugin that
+   reads `unique_keys` and the link slots from the schema. Run one
+   `linkml-validate` command on records exported from Synapse (Curator keys
+   mapped back to slot names). If linkml-curator adds conditional rules,
+   Curator can enforce group (i) at entry with no change to the schema.
 
-   Recommendation: (a), and (c) as a feature request. With (a), the model
-   holds every rule that LinkML can state. The rules are visible beside the
-   slots, a schema change and its rules change together, and (c) can later
-   move group (i) into Curator without a rewrite. Only group (ii) is code.
-   Option (b) puts the rules outside the model, where they can drift from
-   it. Who owns the export and the validation run is still open.
-2. **Questions in the module plans that affect more than one module:**
-   - `Studies.institution` for a lead institution that differs from the
-     organization of the investigation: M1 open question 5.
-   - Animal model types: M4 open question 3.
+   **Open:** who owns the export and the validation run. The owner is not
+   selected yet. No module PR depends on the answer.

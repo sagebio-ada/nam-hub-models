@@ -1,7 +1,7 @@
 # M12 provenance: evidence for metadata values
 
 **Decisions (README section 4):** D4, D11, D26, D27, D29, D31, D32, D33, D37,
-D41, D42
+D41, D42, D64
 
 ## Scope
 
@@ -67,8 +67,13 @@ The FUSION missing-value tokens (`not_stated`, `not_assessed`,
 `not_applicable`) map to the D29 set in SSSOM. The NAMHub enums keep the D29
 values.
 
-Rules:
+Rules (D64):
 
+- Each value that a tool extracts automatically has an `Assertion`. For manual
+  entry, one assertion for the whole record (blank `target_field`) is
+  sufficient.
+- `location_type` and `location` give the place in all source types. There are
+  no separate columns for page, section, table or cell.
 - When an extraction finds no value, the record field holds the D29 missing
   value, and the assertion holds `resolution_state` `gap` or `not_attempted`.
   Thus the reason for the gap stays visible.
@@ -157,19 +162,12 @@ pipeline makes it later).
 1. Curie writes its output as rows of the NAMHub templates plus
    `Assertion` rows, in the same submission.
 2. The FUSION knowledge base reads the NAMHub templates through the SSSOM
-   mappings. NAMHub does not write to the knowledge base.
+   mappings. NAMHub does not write to the knowledge base. The knowledge
+   base keeps the NAMHub ID of each record, and NAMHub does not store the FUSION
+   IRI (D64).
 3. Source documents in Synapse keep their versions, so `syn123.4` stays
    valid.
 
 ## Open questions
 
-1. Must every value have an `Assertion`, or only automatic extractions?
-   Recommendation: required for automatic extraction; optional for manual
-   entry, where one record-level assertion (empty `target_field`) is
-   enough.
-2. Location as one `location_type` and `location` pair, or as separate
-   columns (page, section, table, cell)? Recommendation: the pair. It
-   covers all source types in two columns.
-3. When the FUSION knowledge base makes its own IRI for a record, must
-   NAMHub store it? If yes, store it once, on the NAMHub record (a
-   `fusion_iri` column), not in the knowledge base and here both.
+None.

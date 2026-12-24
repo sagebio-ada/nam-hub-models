@@ -1,7 +1,7 @@
 # M4 model: models, devices and in silico models
 
-**Decisions (README section 4):** D2, D4, D6, D8, D10, D11, D24, D27, D30,
-D33, D35, D36, D40, D43, D44, D45, D46, D49, D50, D53, D54
+**Decisions (README section 4):** D2, D4, D6, D8, D10, D11, D24, D27, D29,
+D30, D33, D35, D36, D40, D43, D44, D45, D46, D49, D50, D53, D54, D56, D58, D62
 
 ## Scope
 
@@ -18,7 +18,8 @@ Test datasets and performance values belong to M9 (D17).
 
 This module runs after M6 and M7. M4 and M6 both edit
 `modules/biospecimen.yaml`. M6 changes the existing slots and adds the lot,
-passage and authentication fields. M4 adds the device columns. `Model` is in
+passage and authentication fields. M4 adds the device columns, and removes the
+free-text culture and cell line columns (D58). `Model` is in
 `modules/model.yaml` (M0 PR 1). Put `Device` and `InSilicoModel` in the same
 file. Put `CultureProtocol` in `modules/protocol.yaml`, next to `Protocol`, so
 that no module imports another module. Put slots that more than one file uses
@@ -76,7 +77,7 @@ differentiation. Its name, link and `parameters_description` describe the
 method. Thus there is no `differentiation_method` slot. Map NAMO
 `differentiation_method` to `Protocol` (close mapping).
 
-`Device` (new; global `device_id`, D11; M0 open question 1): one row for
+`Device` (new; global `device_id`, D11): one row for
 each type of engineered device that hosts a model (FDA C.9). Examples: an
 organ chip, a culture insert, a multiwell plate, a microelectrode array, a
 bioreactor. Exact mapping `ndhcc:Device`. Broad mapping `COB:0001300`
@@ -130,7 +131,7 @@ Existing slots:
 | `individual_id` | no | Make optional (D49). It keeps one value. It names the donor together with `study_id`. | No NDHCC slot |
 | `parent_model_id` | no | Make multivalued. A co-culture model has one parent for each input model. | `prov:wasDerivedFrom`; no NDHCC slot |
 | `cell_line`, `cellosaurus_id` | no | Change the description: fill them on the row of the cell line only (D45). | Cellosaurus; no NDHCC slot |
-| `culture_condition` | no | None in this PR (open question 1). | No NDHCC slot |
+| `culture_condition` | — | Remove (D58). `CultureProtocol` rows hold the values, through `protocol_id`. | — |
 | `protocol_reference` | no | Replace with `protocol_id`. | — |
 
 New slots:
@@ -147,8 +148,8 @@ New slots:
 | `biological_organization_level` | no | NAMO enum (mapping) | Level of biological organization that the model represents. | No NDHCC slot |
 | `cell_source_type` | no | enum (CL and EFO meanings) | FDA C.5 (primary, immortalized, stem-cell-derived); NAMO `cell_source` mapping. | ndhcc `derivation` |
 | `genotype` | no | text (existing slot of Individual) | Genetic modification of the model, for example a knockout made in a cell line. The genotype of the donor stays on Individual. | No NDHCC slot |
-| `three_d_architecture` | no | enum | NAMO `three_d_architecture`. | ndhcc `geometry` |
-| `coculture_configuration` | no | enum (direct contact, transwell, conditioned medium, …) | NAMO `coculture_configuration`. | No NDHCC slot |
+| `three_d_architecture` | no | new enum: the NAMO values (spheroid, organoid, scaffold-based, hydrogel-embedded, bioprinted, hanging drop) and reconstructed tissue | NAMO `three_d_architecture`. | ndhcc `geometry` |
+| `coculture_configuration` | no | new enum: monoculture, and the NAMO values (direct contact, transwell, conditioned medium, micropattern, gradient) | NAMO `coculture_configuration`. The value monoculture says that the model has one cell population. A blank value says nothing. | No NDHCC slot |
 | `vendor` | no | text | Vendor of a commercial model or cell line. FDA C.5. schema.org `manufacturer` (close). | No NDHCC `ModelSystem` slot (Device has `vendor`) |
 | `catalog_number` | no | text | Vendor catalog number. FDA C.5. schema.org `productID`. | ndhcc ReagentFacts `catalog_number` (close) |
 | `protocol_id` | no | link → Protocol, multivalued | The protocols that derive and grow the model (M7). Replaces `protocol_reference`. | ndhcc Process `executes_protocol` (close) |
@@ -158,6 +159,29 @@ New slots:
 The anchors are candidates until the OLS check. NAMs and Assay link to `Model`
 with `model_id` (M3, M2). `species`, `tissue` and `cell_type` replace
 `organism` and `tissue_or_cell_type` on NAMs, which M3 removes.
+
+**FDA architecture terms.** The FDA NAM guidance names these architectures as
+examples. Each term translates to the values in the table, and each of these
+values translates back to one term. Record the FDA text as the `source` of each
+value:
+
+| FDA term | NAMHub value |
+|---|---|
+| Monoculture | `coculture_configuration` monoculture |
+| Coculture | Each other value of `coculture_configuration` |
+| Spheroid | `three_d_architecture` spheroid or hanging drop |
+| Organoid | `three_d_architecture` organoid |
+| Reconstructed tissue | `three_d_architecture` reconstructed tissue |
+| Organ chip | `Device.device_type` microphysiological chip, through `device_id` |
+
+The other `three_d_architecture` values (scaffold-based, hydrogel-embedded,
+bioprinted) have no FDA term.
+
+**Biospecimen in this PR (D58).** Remove `culture_condition`, `cell_line` and
+`cellosaurus_id` from Biospecimen and `IBDBiospecimen`. The biospecimen reaches
+the values through `protocol_id` and `model_id`. Change the description of
+`culture_duration` to "Total time in culture", because it names the removed
+slot.
 
 Rules:
 
@@ -179,7 +203,7 @@ Rules:
   repeat them on Biospecimen rows (D27).
 - **Materials and devices.** README section 2 says which record names each one.
 
-Before this PR merges, do these steps on the live `Model` rows as a
+Before this PR merges, do these steps on the live rows as a
 separate, approved step:
 
 1. Make one `Protocol` or `CultureProtocol` row for each
@@ -190,6 +214,12 @@ separate, approved step:
 3. Fill `species`.
 4. Fill `study_id` on each row that has an `individual_id` (D49).
 5. Fill `tissue` on each row that a model Biospecimen row names (D54).
+6. Move each `culture_condition` value on `Model` and Biospecimen to a
+   `CultureProtocol` row, and name the row in `protocol_id` (D58). When the
+   value names an agent that the experiment varies, make an `Exposure` row for
+   the agent.
+7. Fill `model_id` on each Biospecimen row that has a `cell_line` or a
+   `cellosaurus_id` (D58).
 
 After this PR merges, clear `tissue` on the live Biospecimen rows of models that
 name a `model_id` (D54). This is also a separate, approved step.
@@ -218,9 +248,9 @@ link back through `in_silico_model_id`. Both are in the in silico outputs
 and code family plan (README section 6). Do not add `in_silico_model_id` to
 the `File` base class: sequencing files do not use it.
 
-### Animal models (D10)
+### Animal models (D10, D62)
 
-Add no new template.
+Add no new template, and no animal rows in `Model`.
 
 - An animal is an Individual of a non-human species with `strain` and
   `genotype`.
@@ -242,9 +272,11 @@ Do the standard checks (README section 2).
   `device_lot_number` columns on Biospecimen (minor version).
 - PR 2 changes `Model`: it adds the new columns, makes `parent_model_id`
   multivalued, makes `individual_id` optional and removes
-  `protocol_reference` (major version).
+  `protocol_reference` and `culture_condition`. It removes `culture_condition`,
+  `cell_line` and `cellosaurus_id` from Biospecimen and `IBDBiospecimen` (major
+  version).
 - PR 3 adds one template (minor version).
-- README section 8, question 1 holds the record checks (D8, D45, D49).
+- README section 8, question 1 holds the record checks (D8, D45, D49, D58).
 
 ## Assumptions
 
@@ -260,24 +292,9 @@ Do the standard checks (README section 2).
    source Biospecimen row) and the data-driven fields of `InSilicoModel` stay
    optional in the schema. Curator cannot enforce a conditional requirement.
    README section 8, question 1 covers the check.
-4. The live `Model` rows are few, so the five steps in PR 2 can be done
-   by hand.
+4. The live `Model` and Biospecimen rows are few, so the steps in PR 2 can be
+   done by hand.
 
 ## Open questions
 
-1. `culture_condition` (free text, on Model and Biospecimen) repeats what a
-   `CultureProtocol` row holds. Remove it from both (D27)? The change is
-   breaking, and datasets in ingestion use the slot. Recommendation: map the
-   existing values to `CultureProtocol` rows, then remove the slot in PR 2.
-2. Must `Material` hold mechanical properties, for example the stiffness of a
-   hydrogel? No template on `main` asks for this value. The FDA NAM draft
-   guidance lists the mechanical properties of scaffolds and matrices as a
-   characteristic to report (C.9). Recommendation: no separate slot. Record it
-   in `composition` until a dataset needs to filter on it.
-3. Is `Model` also the record for an in vivo animal model type (strain,
-   genotype), or do animals stay only on Individual (D10)? The description
-   on `main` says "in vitro model". Recommendation: animals stay on
-   Individual.
-
-README section 8, question 1 (conditional checks) and M0 open question 1
-(scope of `device_id`) also apply.
+None.
