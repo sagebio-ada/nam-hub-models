@@ -881,6 +881,62 @@ enums:
       healthy_control:
         title: "Healthy control"
         meaning: NCIT:C94342
+      # Musculoskeletal (BWH)
+      rheumatoid_arthritis:
+        title: "Rheumatoid arthritis"
+        meaning: MONDO:0008383
+      achondroplasia:
+        title: "Achondroplasia"
+        meaning: MONDO:0007037
+      progressive_pseudorheumatoid_arthropathy_of_childhood:
+        title: "Progressive pseudorheumatoid arthropathy of childhood"
+        description: Also called PPAC or PPRD.
+        meaning: MONDO:0008827
+      # Liver and pancreas (CCHMC)
+      masld:
+        title: "MASLD"
+        description: Metabolic dysfunction-associated steatotic liver disease; formerly NAFLD. Use MASH for steatohepatitis.
+        meaning: MONDO:0013209
+      mash:
+        title: "MASH"
+        description: Metabolic dysfunction-associated steatohepatitis, with or without fibrosis; formerly NASH.
+        meaning: MONDO:0007027
+      acute_recurrent_pancreatitis:
+        title: "Acute recurrent pancreatitis"
+        meaning: MONDO:0018989
+      chronic_pancreatitis:
+        title: "Chronic pancreatitis"
+        meaning: MONDO:0005003
+      # Gynecology (MIT)
+      endometriosis:
+        title: "Endometriosis"
+        meaning: MONDO:0005133
+      adenomyosis:
+        title: "Adenomyosis"
+        meaning: MONDO:0010888
+      polycystic_ovary_syndrome:
+        title: "Polycystic ovary syndrome"
+        description: Also called PCOS.
+        meaning: MONDO:0008487
+      # Neurology (JHU)
+      alzheimers_disease:
+        title: "Alzheimer's disease"
+        meaning: MONDO:0004975
+      syngap1_related_intellectual_disability:
+        title: "SYNGAP1-related intellectual disability"
+        meaning: MONDO:0012960
+      # Fibrosis (NCATS)
+      systemic_sclerosis:
+        title: "Systemic sclerosis"
+        description: Also called scleroderma.
+        meaning: MONDO:0005100
+      hermansky_pudlak_syndrome_pulmonary_fibrosis:
+        title: "Hermansky-Pudlak syndrome with pulmonary fibrosis"
+        description: Also called HPSPF.
+        meaning: MONDO:0016501
+      preeclampsia:
+        title: "Preeclampsia"
+        meaning: MONDO:0005081
       not_reported:
         title: "Not reported"
 
